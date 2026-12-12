@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Paint Glider — всё для ваших сочетаний</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-deep: #0b0b0e;
+            --bg-panel: #18181f;
+            --bg-card: #1f1f2a;
+            --bg-elev: #262632;
+            --border: #2e2e3a;
+            --border-hi: #3a3a4a;
+            --text: #f0f0f5;
+            --text-dim: #8e8e9e;
+            --text-mute: #6d6d80;
+            --accent: #8b7aff;
+            --accent-2: #6d5dfc;
+            --accent-3: #5a4ad1;
+            --green: #3eb985;
+            --green-2: #2d9c6b;
+            --green-3: #1e7a50;
+            --gold: #fbbf24;
+            --gold-2: #f59e0b;
+            --radius: 20px;
+            --radius-lg: 28px;
+            --ease: cubic-bezier(.22,1,.36,1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 20% 0%, rgba(109,93,252,0.08), transparent 40%),
+                radial-gradient(circle at 80% 100%, rgba(244,114,182,0.06), transparent 40%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            padding: 16px;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .ico {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: 0 0 auto;
+            vertical-align: middle;
+            transition: transform 0.25s var(--ease);
+        }
+        .ico-lg { width: 22px; height: 22px; }
+        .ico-xl { width: 30px; height: 30px; }
+        .ico-star { fill: none; transition: fill 0.2s, stroke 0.2s, transform 0.25s var(--ease); }
+        .ico-star.filled { fill: var(--gold); stroke: var(--gold); }
+
+        .generator {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--bg-panel);
+            border-radius: 40px;
+            padding: 24px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03);
+            animation: fadeUp 0.6s var(--ease) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .brand .logo-mark {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 auto;
+            animation: spinSlow 14s linear infinite;
+        }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            line-height: 1.1;
+        }
+
+        .brand-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #a78bfa, #f472b6 60%, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        .brand-title .glider {
+            font-style: italic;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-tagline {
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            letter-spacing: 0.4px;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+        .brand-tagline::before {
+            content: '—';
+            margin-right: 6px;
+            opacity: 0.5;
+        }
+
+        .subhead {
+            text-align: center;
+            color: var(--text-dim);
+            margin-bottom: 20px;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #2a2a35;
+            padding-bottom: 16px;
+            margin-top: 14px;
+        }
+        .subhead kbd {
+            background: var(--bg-elev);
+            border: 1px solid var(--border-hi);
+            border-radius: 6px;
+            padding: 1px 7px;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 22px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+
+        .tab {
+            flex: 0 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: #b8b8c8;
+            padding: 11px 20px;
+            border-radius: 60px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.25s var(--ease), border-color 0.25s, color 0.25s, transform 0.2s var(--ease), box-shadow 0.25s;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .tab .ico { width: 16px; height: 16px; }
+        .tab:hover { background: var(--bg-elev); color: #fff; transform: translateY(-1px); }
+        .tab.active {
+            background: linear-gradient(145deg, var(--accent-2), var(--accent-3));
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(109, 93, 252, 0.45);
+        }
+        .tab-badge {
+            background: rgba(255,255,255,0.25);
+            border-radius: 20px;
+            padding: 1px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+            animation: badgePop 0.35s var(--ease);
+        }
+        @keyframes badgePop {
+            0% { transform: scale(0); }
+            60% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
+        /* ===== Группировка стилей ===== */
+        .style-group-label {
+            color: var(--text-mute);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            margin-top: 4px;
+            padding-left: 2px;
+        }
+        .styles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+        .styles-grid + .style-group-label { margin-top: 14px; }
+
+        .style-chip {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.22s var(--ease), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #c8c8d8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .style-chip .ico { width: 22px; height: 22px; stroke-width: 1.6; opacity: 0.85; }
+        .style-chip:hover {
+            border-color: #5a5a70;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+        .style-chip:active { transform: translateY(-1px) scale(0.98); }
+        .style-chip.active {
+            border-color: var(--accent);
+            background: linear-gradient(145deg, #262240, #1f1c38);
+            color: #fff;
+            box-shadow: 0 0 0 1px var(--accent) inset, 0 8px 20px rgba(109,93,252,0.2);
+        }
+        .style-chip.active .ico { opacity: 1; stroke: var(--accent); }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+            transition: opacity 0.25s var(--ease);
+        }
+        .palette-grid.fading { opacity: 0.4; }
+
+        .color-card {
+            position: relative;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: transform 0.22s var(--ease), box-shadow 0.25s, border-color 0.25s;
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            animation: cardIn 0.5s var(--ease) both;
+        }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .color-card:nth-child(1) { animation-delay: 0.02s; }
+        .color-card:nth-child(2) { animation-delay: 0.07s; }
+        .color-card:nth-child(3) { animation-delay: 0.12s; }
+        .color-card:nth-child(4) { animation-delay: 0.17s; }
+        .color-card:nth-child(5) { animation-delay: 0.22s; }
+
+        .color-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 20px rgba(0, 0, 0, 0.35);
+        }
+        .color-card:active { transform: scale(0.97); }
+
+        .color-card.locked {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 1px var(--gold) inset, 0 8px 0 rgba(0,0,0,0.3);
+        }
+        .color-card.locked::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius);
+            pointer-events: none;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.25) inset;
+        }
+
+        .color-swatch {
+            height: 120px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.5px;
+            transition: background 0.3s var(--ease);
+            position: relative;
+        }
+
+        .swatch-actions {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            gap: 6px;
+            z-index: 2;
+        }
+
+        .swatch-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(20, 20, 28, 0.75);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s, background 0.2s, transform 0.2s var(--ease), border-color 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            backdrop-filter: blur(4px);
+        }
+        .swatch-btn .ico { width: 15px; height: 15px; }
+        .color-card:hover .swatch-btn { opacity: 1; }
+        .swatch-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.12);
+        }
+        .swatch-btn:active { transform: scale(0.9); }
+
+        .lock-btn.is-locked {
+            opacity: 1 !important;
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #1a1a24;
+        }
+        .lock-btn.is-locked:hover { background: var(--gold-2); border-color: var(--gold-2); }
+
+        @media (hover: none) {
+            .swatch-btn { opacity: 0.92; }
+            .color-card .lock-btn:not(.is-locked) { opacity: 0.9; }
+        }
+
+        .color-code {
+            padding: 10px 8px;
+            text-align: center;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #cfcfdd;
+            background: var(--bg-panel);
+            letter-spacing: 0.5px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .color-card:hover .color-code { background: #20202b; color: #fff; }
+        .color-card.locked .color-code { color: var(--gold); }
+
+        .preview-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            animation: fadeUp 0.4s var(--ease) both;
+        }
+
+        .preview-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: #c8c8d8;
+            padding: 9px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s var(--ease);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .preview-toggle .ico { width: 15px; height: 15px; }
+        .preview-toggle:hover {
+            background: var(--bg-elev);
+            border-color: var(--border-hi);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .preview-toggle.active {
+            background: linear-gradient(145deg, var(--accent-2), var(--accent-3));
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(109,93,252,0.4);
+        }
+        .preview-toggle.active .ico { stroke: #fff; }
+
+        .preview-square {
+            margin-bottom: 22px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: none;
+            animation: previewIn 0.4s var(--ease) both;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+        .preview-square.show { display: block; }
+
+        @keyframes previewIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .preview-square-inner {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            height: 260px;
+            width: 100%;
+        }
+        .preview-square-inner > div {
+            height: 100%;
+            transition: flex-grow 0.35s var(--ease), transform 0.35s var(--ease);
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 12px;
+        }
+        .preview-square-inner > div:hover { flex-grow: 2; }
+        .preview-square-inner > div .preview-hex {
+            font-family: 'SF Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .preview-square-inner > div:hover .preview-hex {
+            opacity: 0.9;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .preview-square-inner { height: 180px; }
+            .preview-square-inner > div .preview-hex { font-size: 0.6rem; }
+        }
+
+        .create-panel {
+            background: linear-gradient(145deg, #1d1d27, #16161e);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 22px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+        }
+
+        .color-picker-row {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .color-preview-ring {
+            position: relative;
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08);
+            transition: transform 0.3s var(--ease), box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .color-preview-ring:hover {
+            transform: scale(1.05) rotate(15deg);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(139,122,255,0.4);
+        }
+        .color-preview-ring:active { transform: scale(0.97); }
+
+        .color-preview-inner {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #6D5DFC;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.3), 0 0 0 3px var(--bg-panel);
+            transition: background 0.3s var(--ease), transform 0.3s var(--ease);
+        }
+        .color-preview-ring:hover .color-preview-inner { transform: scale(0.92); }
+
+        #nativeColorInput {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            border: none;
+            border-radius: 50%;
+        }
+
+        .hex-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #0e0e14;
+            border: 1px solid #343440;
+            border-radius: 18px;
+            padding: 4px 18px 4px 4px;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            flex: 1 1 200px;
+            max-width: 320px;
+        }
+        .hex-input-wrap:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(139, 122, 255, 0.15);
+        }
+        .hex-hash {
+            font-family: 'SF Mono', monospace;
+            color: var(--text-mute);
+            font-size: 1.15rem;
+            font-weight: 600;
+            padding-left: 12px;
+            user-select: none;
+        }
+        #hexInput {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: 'SF Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 12px 8px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .quick-colors {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .quick-colors-label {
+            color: var(--text-mute);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+        .quick-color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s var(--ease), border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .quick-color-dot:hover {
+            transform: scale(1.18);
+            border-color: rgba(255,255,255,0.4);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .quick-color-dot:active { transform: scale(0.92); }
+
+        .sliders-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-top: 4px;
+            border-top: 1px solid #262630;
+        }
+
+        .slider-group { display: flex; align-items: center; gap: 14px; }
+        .slider-label {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 28px;
+            flex: 0 0 auto;
+        }
+        .slider-value {
+            color: #d0d0dd;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.82rem;
+            width: 52px;
+            text-align: right;
+            flex: 0 0 auto;
+        }
+
+        .custom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+            flex: 1;
+        }
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: 3px solid var(--bg-panel);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            transition: transform 0.2s var(--ease);
+        }
+        .custom-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        .custom-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: 3px solid var(--bg-panel);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+        }
+
+        #hueSlider {
+            background: linear-gradient(to right,
+                #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%,
+                #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+        }
+
+        .variants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 12px;
+            margin-bottom: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .variant-card {
+            background: #1a1a24;
+            border-radius: var(--radius);
+            padding: 10px;
+            border: 1px solid #2a2a35;
+            cursor: pointer;
+            transition: transform 0.22s var(--ease), border-color 0.2s, box-shadow 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            animation: cardIn 0.4s var(--ease) both;
+        }
+        .variant-card:hover {
+            border-color: #5a5a70;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .variant-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent) inset, 0 8px 20px rgba(109, 93, 252, 0.25);
+        }
+        .variant-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            height: 56px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .variant-strip div {
+            height: 100%;
+            transition: transform 0.3s var(--ease);
+        }
+        .variant-card:hover .variant-strip div:nth-child(odd) { transform: scaleY(1.05); }
+        .variant-label {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            text-align: center;
+            font-family: 'SF Mono', monospace;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .btn {
+            background: var(--bg-elev);
+            border: none;
+            color: var(--text);
+            padding: 13px 24px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            cursor: pointer;
+            transition: transform 0.18s var(--ease), box-shadow 0.18s, background 0.2s, border-color 0.2s;
+            box-shadow: 0 4px 0 #0f0f14;
+            border: 1px solid #343440;
+            flex: 1 1 auto;
+            min-width: 150px;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn .ico { width: 16px; height: 16px; }
+        .btn:hover {
+            background: #2e2e3e;
+            border-color: #4a4a60;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 #0f0f14, 0 6px 16px rgba(0,0,0,0.3);
+        }
+        .btn:hover .ico { transform: scale(1.1); }
+        .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f0f14; }
+        .btn-primary {
+            background: linear-gradient(145deg, var(--accent-2), var(--accent-3));
+            border-color: var(--accent);
+            box-shadow: 0 4px 0 #2e2670;
+            color: white;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #7d6dff, #6a5ae1);
+            box-shadow: 0 5px 0 #2e2670, 0 8px 20px rgba(109,93,252,0.4);
+        }
+        .btn-primary:active { box-shadow: 0 1px 0 #2e2670; }
+
+        .btn-save {
+            background: linear-gradient(145deg, var(--green-2), var(--green-3));
+            border-color: var(--green);
+            box-shadow: 0 4px 0 #134a30;
+            color: white;
+            font-weight: 600;
+        }
+        .btn-save:hover {
+            background: linear-gradient(145deg, #35b07c, #248a5a);
+            box-shadow: 0 5px 0 #134a30, 0 8px 20px rgba(62,185,133,0.3);
+        }
+        .btn-save:active { box-shadow: 0 1px 0 #134a30; }
+
+        .btn-gold {
+            background: linear-gradient(145deg, var(--gold-2), #b45309);
+            border-color: var(--gold);
+            box-shadow: 0 4px 0 #7c3a05;
+            color: #1a1a24;
+            font-weight: 600;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(145deg, #fbbf24, #d97706);
+            box-shadow: 0 5px 0 #7c3a05, 0 8px 20px rgba(251,191,36,0.35);
+        }
+        .btn-gold:active { box-shadow: 0 1px 0 #7c3a05; }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #2d2d3a;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+            pointer-events: none;
+            border: 1px solid #4a4a5a;
+            z-index: 999;
+            white-space: nowrap;
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast .ico { width: 16px; height: 16px; color: var(--green); }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .section { display: none; }
+        .section.active {
+            display: block;
+            animation: sectionIn 0.4s var(--ease) both;
+        }
+        @keyframes sectionIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: #b8b8c8;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .collection-toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .collection-toolbar .btn {
+            flex: 0 0 auto;
+            min-width: 0;
+            padding: 10px 18px;
+            font-size: 0.85rem;
+        }
+        .search-input {
+            flex: 1 1 200px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 16px;
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            min-width: 0;
+        }
+        .search-input::placeholder { color: var(--text-mute); }
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(139,122,255,0.15);
+        }
+
+        .collection-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-mute);
+            animation: fadeUp 0.5s var(--ease);
+        }
+        .collection-empty .ico-xl {
+            color: #3a3a4a;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: floatY 3s ease-in-out infinite;
+        }
+        @keyframes floatY {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .collection-empty p { font-size: 0.95rem; }
+        .collection-empty p.hint {
+            font-size: 0.82rem;
+            margin-top: 8px;
+            opacity: 0.7;
+            line-height: 1.5;
+        }
+
+        .collection-section { margin-bottom: 28px; }
+
+        .collection-subtitle {
+            color: #9e9eb0;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .collection-subtitle .ico { width: 14px; height: 14px; }
+        .collection-subtitle.fav .ico { color: var(--gold); }
+
+        .saved-palettes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .saved-palette-card {
+            background: #1a1a24;
+            border-radius: var(--radius);
+            padding: 12px;
+            border: 1px solid #2a2a35;
+            position: relative;
+            transition: border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s;
+            animation: cardIn 0.4s var(--ease) both;
+        }
+        .saved-palette-card:hover {
+            border-color: #4a4a60;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+        }
+        .saved-palette-card.favorite {
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+        .saved-palette-card.favorite:hover {
+            border-color: var(--gold);
+        }
+
+        .saved-palette-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            height: 60px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .saved-palette-strip div {
+            height: 100%;
+            transition: flex 0.3s var(--ease);
+            position: relative;
+        }
+        .saved-palette-strip div:hover { flex: 1.5; }
+
+        .saved-palette-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .saved-palette-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .saved-palette-name {
+            color: #c8c8d8;
+            font-size: 0.82rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .saved-palette-name .name-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .saved-palette-name .star-indicator {
+            color: var(--gold);
+            font-size: 0.9rem;
+            flex: 0 0 auto;
+        }
+        .saved-palette-name small {
+            display: block;
+            color: var(--text-mute);
+            font-size: 0.68rem;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .saved-palette-actions {
+            display: flex;
+            gap: 4px;
+            flex: 0 0 auto;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: var(--bg-elev);
+            border: 1px solid #343440;
+            color: #c8c8d8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s var(--ease);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .icon-btn .ico { width: 14px; height: 14px; }
+        .icon-btn:hover {
+            background: #34344a;
+            color: #fff;
+            border-color: #5a5a70;
+            transform: translateY(-1px);
+        }
+        .icon-btn:active { transform: scale(0.9); }
+        .icon-btn.danger:hover {
+            background: #4a2028;
+            border-color: #a84050;
+            color: #ff8a9a;
+        }
+        .icon-btn.star-btn.favorited {
+            background: rgba(251, 191, 36, 0.15);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: var(--gold);
+        }
+        .icon-btn.star-btn.favorited .ico-star {
+            fill: var(--gold);
+            stroke: var(--gold);
+        }
+        .icon-btn.star-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .saved-colors {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .saved-color-item {
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.22s var(--ease), box-shadow 0.25s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            -webkit-tap-highlight-color: transparent;
+            animation: cardIn 0.35s var(--ease) both;
+        }
+        .saved-color-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+        .saved-color-item:active { transform: scale(0.96); }
+        .saved-color-item.favorite {
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3), 0 0 0 2px var(--gold);
+        }
+
+        .saved-color-swatch {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .saved-color-hex {
+            background: var(--bg-panel);
+            color: #a9a9be;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.72rem;
+            text-align: center;
+            padding: 6px 4px;
+            letter-spacing: 0.5px;
+        }
+        .saved-color-buttons {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            display: flex;
+            gap: 3px;
+            opacity: 0;
+            transition: opacity 0.18s;
+        }
+        .saved-color-item:hover .saved-color-buttons { opacity: 1; }
+        @media (hover: none) { .saved-color-buttons { opacity: 0.95; } }
+
+        .saved-color-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(20,20,28,0.85);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, transform 0.15s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .saved-color-btn .ico { width: 11px; height: 11px; }
+        .saved-color-btn .ico-star { fill: none; }
+        .saved-color-btn.star-btn.favorited .ico-star {
+            fill: var(--gold);
+            stroke: var(--gold);
+        }
+        .saved-color-btn.star-btn.favorited { background: rgba(251,191,36,0.9); color: #1a1a24; }
+        .saved-color-btn:hover { background: var(--accent); transform: scale(1.1); }
+        .saved-color-btn.remove:hover { background: #c84050; }
+
+        .collection-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .generator { padding: 18px; border-radius: 28px; }
+            .brand .logo-mark { width: 30px; height: 30px; }
+            .brand-title { font-size: 1.5rem; }
+            .brand-tagline { font-size: 0.72rem; }
+            .palette-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .palette-grid .color-card:last-child { grid-column: span 2; }
+            .styles-grid { grid-template-columns: repeat(2, 1fr); }
+            .variants-grid { grid-template-columns: 1fr 1fr; }
+            .variant-strip { height: 44px; }
+            .create-panel { padding: 18px; }
+            .color-preview-ring { width: 72px; height: 72px; }
+            .color-preview-inner { width: 50px; height: 50px; }
+            .hex-input-wrap { max-width: none; }
+            .slider-value { width: 42px; font-size: 0.78rem; }
+            .saved-palettes { grid-template-columns: 1fr; }
+            .saved-colors { grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); }
+            .btn { min-width: 120px; padding: 12px 18px; font-size: 0.88rem; }
+            .preview-bar { gap: 8px; }
+            .preview-toggle { font-size: 0.78rem; padding: 8px 14px; }
+        }
+
+        @media (max-width: 380px) {
+            .actions .btn { padding: 11px 16px; font-size: 0.85rem; min-width: 110px; }
+            .color-swatch { height: 90px; }
+            .variants-grid { grid-template-columns: 1fr; }
+            .brand-title { font-size: 1.3rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="generator">
+        <div class="brand">
+            <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
+                <defs>
+                    <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#a78bfa"/>
+                        <stop offset="0.55" stop-color="#f472b6"/>
+                        <stop offset="1" stop-color="#fbbf24"/>
+                    </linearGradient>
+                    <linearGradient id="lg2" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0" stop-color="#6d5dfc"/>
+                        <stop offset="1" stop-color="#f472b6"/>
+                    </linearGradient>
+                </defs>
+                <path d="M5 22 L20 8 L34 20 L20 16 Z" fill="url(#lg1)" opacity="0.95"/>
+                <path d="M20 16 L34 20 L20 32 Z" fill="url(#lg2)" opacity="0.75"/>
+                <path d="M20 8 L20 32" stroke="#18181f" stroke-width="1.2" opacity="0.4"/>
+                <circle cx="9" cy="30" r="2.2" fill="url(#lg1)" opacity="0.9"/>
+                <circle cx="14" cy="33" r="1.4" fill="url(#lg2)" opacity="0.8"/>
+                <circle cx="5" cy="34" r="1" fill="#a78bfa" opacity="0.6"/>
+            </svg>
+            <div class="brand-text">
+                <div class="brand-title">Paint <span class="glider">Glider</span></div>
+                <div class="brand-tagline">всё для ваших сочетаний</div>
+            </div>
+        </div>
+
+        <div class="subhead">Нажми на карточку — скопируешь HEX · <kbd>Пробел</kbd> — новая генерация · Замок — блокирует цвет</div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="explore">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3 L12 12 L19 15 Z" fill="currentColor" stroke="none" opacity="0.6"/></svg>
+                Explore
+            </button>
+            <button class="tab" data-tab="random">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M3 7h3l4 5-4 5H3"/><path d="M21 7h-3l-4 5 4 5h3"/><circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="17" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg>
+                Extra Random
+            </button>
+            <button class="tab" data-tab="create">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M4 20l4-1 10-10-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>
+                Create
+            </button>
+            <button class="tab" data-tab="collection">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+                Collection
+            </button>
+        </div>
+
+        <!-- EXPLORE -->
+        <div class="section active" id="section-explore">
+            <div class="section-title">Выбери стиль</div>
+            <div id="stylesContainer"></div>
+            <div class="section-title">Палитра</div>
+            <div class="palette-grid" id="explorePalette"></div>
+
+            <div class="preview-bar">
+                <button class="preview-toggle" id="explorePreviewToggle">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 12h18"/></svg>
+                    <span>Посмотреть палитру</span>
+                </button>
+            </div>
+            <div class="preview-square" id="explorePreviewSquare">
+                <div class="preview-square-inner" id="explorePreviewInner"></div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" id="exploreGenerateBtn">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+                    Сгенерировать
+                </button>
+                <button class="btn btn-save" id="exploreSaveBtn">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4"/><circle cx="12" cy="15" r="1.6"/></svg>
+                    Сохранить
+                </button>
+                <button class="btn" id="exploreCopyBtn">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                    Копировать
+                </button>
+            </div>
+        </div>
+
+        <!-- RANDOM -->
+        <div class="section" id="section-random">
+            <div class="section-title">Случайные, но гармоничные сочетания</div>
+            <div class="palette-grid" id="randomPalette"></div>
+
+            <div class="preview-bar">
+                <button class="preview-toggle" id="randomPreviewToggle">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 12h18"/></svg>
+                    <span>Посмотреть палитру</span>
+                </button>
+            </div>
+            <div class="preview-square" id="randomPreviewSquare">
+                <div class="preview-square-inner" id="randomPreviewInner"></div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" id="randomGenerateBtn">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M4 8h4l8 8h4"/><path d="M4 16h4l3-3"/><path d="M16 8l4 0-3-3M20 16l-4 0 3 3"/></svg>
+                    Рандом
+                </button>
+                <button class="btn btn-save" id="randomSaveBtn">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4"/><circle cx="12" cy="15" r="1.6"/></svg>
+                    Сохранить
+                </button>
+                <button class="btn" id="randomCopyBtn">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                    Копировать
+                </button>
+            </div>
+        </div>
+
+        <!-- CREATE -->
+        <div class="section" id="section-create">
+            <div class="section-title">Твой цвет — и похожие варианты</div>
+
+            <div class="create-panel">
+                <div class="color-picker-row">
+                    <div class="color-preview-ring" id="colorPreviewRing" title="Открыть палитру цветов">
+                        <div class="color-preview-inner" id="colorPreviewInner"></div>
+                        <input type="color" id="nativeColorInput" value="#6d5dfc">
+                    </div>
+                    <div class="hex-input-wrap">
+                        <span class="hex-hash">#</span>
+                        <input type="text" id="hexInput" value="6D5DFC" maxlength="6" spellcheck="false" autocomplete="off">
+                    </div>
+                    <button class="btn btn-primary" id="createVariantsBtn" style="flex:0 0 auto; min-width:150px; padding: 13px 22px;">
+                        <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+                        Варианты
+                    </button>
+                </div>
+
+                <div class="quick-colors">
+                    <span class="quick-colors-label">Быстро</span>
+                    <div class="quick-color-dot" style="background:#6D5DFC" data-color="#6D5DFC"></div>
+                    <div class="quick-color-dot" style="background:#FF6B6B" data-color="#FF6B6B"></div>
+                    <div class="quick-color-dot" style="background:#4ECDC4" data-color="#4ECDC4"></div>
+                    <div class="quick-color-dot" style="background:#FFE66D" data-color="#FFE66D"></div>
+                    <div class="quick-color-dot" style="background:#1A535C" data-color="#1A535C"></div>
+                    <div class="quick-color-dot" style="background:#F7A072" data-color="#F7A072"></div>
+                    <div class="quick-color-dot" style="background:#9B5DE5" data-color="#9B5DE5"></div>
+                    <div class="quick-color-dot" style="background:#00BBF9" data-color="#00BBF9"></div>
+                    <div class="quick-color-dot" style="background:#FEE440" data-color="#FEE440"></div>
+                    <div class="quick-color-dot" style="background:#00F5D4" data-color="#00F5D4"></div>
+                </div>
+
+                <div class="sliders-wrap">
+                    <div class="slider-group">
+                        <span class="slider-label">H</span>
+                        <input type="range" class="custom-slider" id="hueSlider" min="0" max="360" value="255">
+                        <span class="slider-value" id="hueValue">255°</span>
+                    </div>
+                    <div class="slider-group">
+                        <span class="slider-label">S</span>
+                        <input type="range" class="custom-slider" id="satSlider" min="0" max="100" value="70">
+                        <span class="slider-value" id="satValue">70%</span>
+                    </div>
+                    <div class="slider-group">
+                        <span class="slider-label">L</span>
+                        <input type="range" class="custom-slider" id="lightSlider" min="0" max="100" value="60">
+                        <span class="slider-value" id="lightValue">60%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Выбери палитру для просмотра</div>
+            <div class="variants-grid" id="variantsGrid"></div>
+
+            <div class="section-title" id="createPreviewTitle" style="display:none;">Просмотр палитры</div>
+            <div class="palette-grid" id="createPalette" style="display:none;"></div>
+
+            <div class="preview-bar" id="createPreviewBar" style="display:none;">
+                <button class="preview-toggle" id="createPreviewToggle">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 12h18"/></svg>
+                    <span>Посмотреть палитру</span>
+                </button>
+            </div>
+            <div class="preview-square" id="createPreviewSquare">
+                <div class="preview-square-inner" id="createPreviewInner"></div>
+            </div>
+
+            <div class="actions" id="createActions" style="display:none;">
+                <button class="btn btn-save" id="createSaveBtn">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4"/><circle cx="12" cy="15" r="1.6"/></svg>
+                    Сохранить
+                </button>
+                <button class="btn" id="createCopyBtn">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                    Копировать
+                </button>
+            </div>
+        </div>
+
+        <!-- COLLECTION -->
+        <div class="section" id="section-collection">
+            <div id="collectionContent"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        <span id="toastText">Скопировано</span>
+    </div>
+
+    <script>
+        (function() {
+            const $ = id => document.getElementById(id);
+            const toastEl = $('toast');
+            const toastText = $('toastText');
+            let toastTimeout;
+
+            function showToast(msg) {
+                toastText.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 1900);
+            }
+
+            async function copyText(text) {
+                if (navigator.clipboard?.writeText) {
+                    try { await navigator.clipboard.writeText(text); return; } catch(e) {}
+                }
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+
+            // ==================================================================
+            // === ЯДРО: ЦВЕТОВАЯ МАТЕМАТИКА И АЛГОРИТМ ПОДБОРА               ===
+            // ==================================================================
+
+            // --- Базовые конвертеры ---
+            function hslToRgb(h, s, l) {
+                h = ((h % 360) + 360) % 360 / 360;
+                s /= 100; l /= 100;
+                if (s === 0) { const v = Math.round(l*255); return [v,v,v]; }
+                const hue2rgb = (p, q, t) => {
+                    if (t < 0) t += 1;
+                    if (t > 1) t -= 1;
+                    if (t < 1/6) return p + (q - p) * 6 * t;
+                    if (t < 1/2) return q;
+                    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                    return p;
+                };
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                return [
+                    Math.round(hue2rgb(p, q, h + 1/3) * 255),
+                    Math.round(hue2rgb(p, q, h) * 255),
+                    Math.round(hue2rgb(p, q, h - 1/3) * 255)
+                ];
+            }
+
+            function rgbToHex(r, g, b) {
+                return '#' + [r,g,b].map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('');
+            }
+
+            function hslToHex(h, s, l) {
+                const [r,g,b] = hslToRgb(h, s, l);
+                return rgbToHex(r, g, b);
+            }
+
+            function hexToRgb(hex) {
+                hex = hex.replace('#','');
+                if (hex.length === 3) hex = hex.split('').map(c => c+c).join('');
+                if (hex.length !== 6) return [0,0,0];
+                return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)];
+            }
+
+            function rgbToHsl(r, g, b) {
+                r /= 255; g /= 255; b /= 255;
+                const max = Math.max(r,g,b), min = Math.min(r,g,b);
+                let h, s, l = (max+min)/2;
+                if (max === min) { h = s = 0; }
+                else {
+                    const d = max-min;
+                    s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+                    switch(max) {
+                        case r: h = (g-b)/d + (g<b?6:0); break;
+                        case g: h = (b-r)/d + 2; break;
+                        case b: h = (r-g)/d + 4; break;
+                    }
+                    h *= 60;
+                }
+                return { h, s: s*100, l: l*100 };
+            }
+
+            function hexToHsl(hex) {
+                const [r,g,b] = hexToRgb(hex);
+                return rgbToHsl(r, g, b);
+            }
+
+            function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+            // --- Цветовые пространства для перцептивной работы ---
+            // sRGB → линейный RGB
+            function srgbToLinear(c) {
+                c /= 255;
+                return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            }
+            function linearToSrgb(c) {
+                c = clamp(c, 0, 1);
+                return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1/2.4) - 0.055));
+            }
+            function rgbToLinearRgb(rgb) {
+                return rgb.map(srgbToLinear);
+            }
+            function linearRgbToRgb(lin) {
+                return lin.map(linearToSrgb);
+            }
+
+            // RGB → XYZ (D65)
+            function linearRgbToXyz([r, g, b]) {
+                return [
+                    r * 0.4124564 + g * 0.3575761 + b * 0.1804375,
+                    r * 0.2126729 + g * 0.7151522 + b * 0.0721750,
+                    r * 0.0193339 + g * 0.1191920 + b * 0.9503041
+                ];
+            }
+            function xyzToLinearRgb([x, y, z]) {
+                return [
+                    x *  3.2404542 + y * -1.5371385 + z * -0.4985314,
+                    x * -0.9692660 + y *  1.8760108 + z *  0.0415560,
+                    x *  0.0556434 + y * -0.2040259 + z *  1.0572252
+                ];
+            }
+
+            // XYZ → Lab (D65 white point)
+            const WHITE_X = 0.95047, WHITE_Y = 1.00000, WHITE_Z = 1.08883;
+            function xyzToLab([x, y, z]) {
+                const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787 * t + 16/116);
+                const fx = f(x / WHITE_X), fy = f(y / WHITE_Y), fz = f(z / WHITE_Z);
+                return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+            }
+            function labToXyz([L, a, b]) {
+                const fy = (L + 16) / 116;
+                const fx = a / 500 + fy;
+                const fz = fy - b / 200;
+                const finv = t => {
+                    const t3 = t * t * t;
+                    return t3 > 0.008856 ? t3 : (t - 16/116) / 7.787;
+                };
+                return [finv(fx) * WHITE_X, finv(fy) * WHITE_Y, finv(fz) * WHITE_Z];
+            }
+
+            function rgbToLab(rgb) {
+                const lin = rgbToLinearRgb(rgb);
+                const xyz = linearRgbToXyz(lin);
+                return xyzToLab(xyz);
+            }
+            function labToRgb(lab) {
+                const xyz = labToXyz(lab);
+                const lin = xyzToLinearRgb(xyz);
+                return linearRgbToRgb(lin);
+            }
+
+            function hexToLab(hex) { return rgbToLab(hexToRgb(hex)); }
+            function labToHex(lab) { return rgbToHex(...labToRgb(lab)); }
+
+            // --- Перцептивные метрики ---
+            // Цветовая разница по CIE76 (простая, но уже даёт заметный результат)
+            function deltaE76(lab1, lab2) {
+                const dL = lab1[0] - lab2[0];
+                const da = lab1[1] - lab2[1];
+                const db = lab1[2] - lab2[2];
+                return Math.sqrt(dL*dL + da*da + db*db);
+            }
+
+            // CIEDE2000 — куда точнее, используется в профессиональных палитрах
+            function deltaE2000(lab1, lab2) {
+                const [L1, a1, b1] = lab1;
+                const [L2, a2, b2] = lab2;
+                const kL = 1, kC = 1, kH = 1;
+
+                const C1 = Math.sqrt(a1*a1 + b1*b1);
+                const C2 = Math.sqrt(a2*a2 + b2*b2);
+                const Cbar = (C1 + C2) / 2;
+                const G = 0.5 * (1 - Math.sqrt(Math.pow(Cbar, 7) / (Math.pow(Cbar, 7) + Math.pow(25, 7))));
+                const a1p = a1 * (1 + G);
+                const a2p = a2 * (1 + G);
+                const C1p = Math.sqrt(a1p*a1p + b1*b1);
+                const C2p = Math.sqrt(a2p*a2p + b2*b2);
+
+                const h1p = (Math.atan2(b1, a1p) * 180 / Math.PI + 360) % 360;
+                const h2p = (Math.atan2(b2, a2p) * 180 / Math.PI + 360) % 360;
+
+                const dLp = L2 - L1;
+                const dCp = C2p - C1p;
+                let dhp;
+                if (C1p * C2p === 0) dhp = 0;
+                else if (Math.abs(h2p - h1p) <= 180) dhp = h2p - h1p;
+                else if (h2p - h1p > 180) dhp = h2p - h1p - 360;
+                else dhp = h2p - h1p + 360;
+                const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(dhp * Math.PI / 360);
+
+                const Lbarp = (L1 + L2) / 2;
+                const Cbarp = (C1p + C2p) / 2;
+                let hbarp;
+                if (C1p * C2p === 0) hbarp = h1p + h2p;
+                else if (Math.abs(h1p - h2p) <= 180) hbarp = (h1p + h2p) / 2;
+                else if (h1p + h2p < 360) hbarp = (h1p + h2p + 360) / 2;
+                else hbarp = (h1p + h2p - 360) / 2;
+
+                const T = 1 - 0.17 * Math.cos((hbarp - 30) * Math.PI / 180)
+                            + 0.24 * Math.cos((2 * hbarp) * Math.PI / 180)
+                            + 0.32 * Math.cos((3 * hbarp + 6) * Math.PI / 180)
+                            - 0.20 * Math.cos((4 * hbarp - 63) * Math.PI / 180);
+
+                const dTheta = 30 * Math.exp(-Math.pow((hbarp - 275) / 25, 2));
+                const Rc = 2 * Math.sqrt(Math.pow(Cbarp, 7) / (Math.pow(Cbarp, 7) + Math.pow(25, 7)));
+                const Sl = 1 + (0.015 * Math.pow(Lbarp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbarp - 50, 2));
+                const Sc = 1 + 0.045 * Cbarp;
+                const Sh = 1 + 0.015 * Cbarp * T;
+                const Rt = -Math.sin(2 * dTheta * Math.PI / 180) * Rc;
+
+                const dE = Math.sqrt(
+                    Math.pow(dLp / (kL * Sl), 2) +
+                    Math.pow(dCp / (kC * Sc), 2) +
+                    Math.pow(dHp / (kH * Sh), 2) +
+                    Rt * (dCp / (kC * Sc)) * (dHp / (kH * Sh))
+                );
+                return dE;
+            }
+
+            // Относительная яркость (WCAG) — для проверки контраста
+            function relativeLuminance(hex) {
+                const [r, g, b] = hexToRgb(hex);
+                const rs = srgbToLinear(r), gs = srgbToLinear(g), bs = srgbToLinear(b);
+                return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+            }
+            function contrastRatio(hex1, hex2) {
+                const l1 = relativeLuminance(hex1);
+                const l2 = relativeLuminance(hex2);
+                const lighter = Math.max(l1, l2);
+                const darker = Math.min(l1, l2);
+                return (lighter + 0.05) / (darker + 0.05);
+            }
+
+            // ==================================================================
+            // === ГЕНЕРАТОР ГАРМОНИЧНЫХ ПАЛИТР (перцептивный)                ===
+            // ==================================================================
+
+            /**
+             * Строит палитру из 5 цветов вокруг базового оттенка.
+             * Использует HSL для грубой раскладки, затем Lab для финальной
+             * подгонки светлот и проверки различимости.
+             *
+             * @param {Object} opts
+             *   - baseHue {number} 0..360
+             *   - baseSat {number} 0..100 — типичная насыщенность
+             *   - baseLight {number} 0..100 — типичная светлота
+             *   - scheme {string} 'analogous' | 'complementary' | 'triadic' |
+             *                     'split' | 'tetradic' | 'pentadic' | 'monochrome'
+             *   - spread {number} — насколько разбрасывать оттенки (0..1)
+             *   - lightRange {[number, number]} — границы светлот
+             *   - satRange {[number, number]} — границы насыщенности
+             *   - minDeltaE {number} — минимальная перцептивная разница между цветами
+             *   - jitter {number} — лёгкий сдвиг оттенков
+             */
+            function buildPalette(opts) {
+                const {
+                    baseHue,
+                    baseSat = 60,
+                    baseLight = 55,
+                    scheme = 'analogous',
+                    spread = 0.7,
+                    lightRange = [20, 85],
+                    satRange = [35, 100],
+                    minDeltaE = 8,
+                    jitter = 12,
+                } = opts;
+
+                // 1. Раскладываем оттенки согласно схеме
+                const hueOffsets = {
+                    analogous:    [-30, -15, 0, 15, 30],
+                    complementary: [0, 0, 180, 180, 200],
+                    triadic:      [0, 120, 120, 240, 240],
+                    split:        [0, 150, 210, 150, 210],
+                    tetradic:     [0, 90, 180, 270, 90],
+                    pentadic:     [0, 72, 144, 216, 288],
+                    monochrome:   [0, 0, 0, 0, 0],
+                }[scheme] || [-30, -15, 0, 15, 30];
+
+                // 2. Задаём светло-насыщенные профили, чтобы получить «пирамиду»
+                //    (тёмный акцент — средние — светлый акцент)
+                const lightProfiles = {
+                    analogous:    [-20, -8, 0, 8, 20],
+                    complementary:[ -15, 10, -10, 15, -20],
+                    triadic:      [-10, 12, -12, 10, -15],
+                    split:        [-10, 15, 10, -15, 0],
+                    tetradic:     [-15, 10, -5, 15, -10],
+                    pentadic:     [-18, 0, 15, 0, -18],
+                    monochrome:   [-30, -15, 0, 15, 30],
+                }[scheme] || [-20, -8, 0, 8, 20];
+
+                const satProfiles = {
+                    analogous:    [-10, 5, 0, 5, -10],
+                    complementary:[0, 10, 0, 10, 0],
+                    triadic:      [0, 5, 5, 5, 5],
+                    split:        [0, 10, 10, 0, 0],
+                    tetradic:     [-5, 5, 0, 5, -5],
+                    pentadic:     [0, 5, 5, 5, 5],
+                    monochrome:   [10, 5, 0, 5, 10],
+                }[scheme] || [-10, 5, 0, 5, -10];
+
+                // 3. Генерируем «кандидатов»
+                const spreadRad = spread * (Math.PI / 180) * 60;
+                const candidates = hueOffsets.map((offset, i) => {
+                    const hueJitter = (Math.random() - 0.5) * jitter * 2;
+                    const satJitter = (Math.random() - 0.5) * 8;
+                    const lightJitter = (Math.random() - 0.5) * 6;
+                    const h = baseHue + offset + hueJitter;
+                    const s = clamp(baseSat + satProfiles[i] + satJitter, satRange[0], satRange[1]);
+                    const l = clamp(baseLight + lightProfiles[i] + lightJitter, lightRange[0], lightRange[1]);
+                    return { h, s, l, hex: hslToHex(h, s, l) };
+                });
+
+                // 4. Перцептивная подгонка: гарантируем минимальную различимость
+                //    между соседними цветами и сохраняем общую гармонию
+                for (let iter = 0; iter < 30; iter++) {
+                    let changed = false;
+                    for (let i = 0; i < candidates.length; i++) {
+                        for (let j = i + 1; j < candidates.length; j++) {
+                            const lab1 = hexToLab(candidates[i].hex);
+                            const lab2 = hexToLab(candidates[j].hex);
+                            const dE = deltaE2000(lab1, lab2);
+                            if (dE < minDeltaE) {
+                                // Раздвигаем по светлоте — самый безопасный способ
+                                const dir = candidates[i].l >= candidates[j].l ? 1 : -1;
+                                candidates[i].l = clamp(candidates[i].l + dir * 2, lightRange[0], lightRange[1]);
+                                candidates[j].l = clamp(candidates[j].l - dir * 2, lightRange[0], lightRange[1]);
+                                candidates[i].hex = hslToHex(candidates[i].h, candidates[i].s, candidates[i].l);
+                                candidates[j].hex = hslToHex(candidates[j].h, candidates[j].s, candidates[j].l);
+                                changed = true;
+                            }
+                        }
+                    }
+                    if (!changed) break;
+                }
+
+                // 5. Сортируем по светлоте, чтобы палитра читалась «от тёмного к светлому»
+                //    — это классический приём, который делает палитру визуально приятнее
+                candidates.sort((a, b) => a.l - b.l);
+
+                return candidates.map(c => c.hex.toUpperCase());
+            }
+
+            /**
+             * Для монохромных/нейтральных стилей — специальный путь.
+             */
+            function buildMonochromePalette(baseHue, baseSat, lightFrom = 15, lightTo = 90, steps = 5) {
+                const colors = [];
+                for (let i = 0; i < steps; i++) {
+                    const t = i / (steps - 1);
+                    const l = lightFrom + (lightTo - lightFrom) * t;
+                    const s = clamp(baseSat * (0.4 + 0.6 * Math.sin(t * Math.PI)), 5, 100);
+                    colors.push(hslToHex(baseHue, s, l));
+                }
+                return colors;
+            }
+
+            /**
+             * Утилита: проверить всю палитру на различимость.
+             * Возвращает true, если все пары >= threshold.
+             */
+            function isDistinct(hexColors, threshold = 8) {
+                for (let i = 0; i < hexColors.length; i++) {
+                    for (let j = i + 1; j < hexColors.length; j++) {
+                        if (deltaE2000(hexToLab(hexColors[i]), hexToLab(hexColors[j])) < threshold) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            /**
+             * Утилита: применить блокировки к свежесгенерированной палитре.
+             * Заблокированные цвета остаются, остальные сдвигаются по светлоте,
+             * чтобы не слипнуться с зафиксированными.
+             */
+            function applyLocks(newColors, oldColors, lockSet) {
+                if (!lockSet || lockSet.size === 0) return newColors;
+                const out = [...newColors];
+                lockSet.forEach(idx => {
+                    if (idx < oldColors.length) out[idx] = oldColors[idx];
+                });
+                // Мягко отодвигаем «свободные» цвета от заблокированных по светлоте
+                for (let iter = 0; iter < 10; iter++) {
+                    let changed = false;
+                    for (let i = 0; i < out.length; i++) {
+                        if (lockSet.has(i)) continue;
+                        for (let j = 0; j < out.length; j++) {
+                            if (i === j) continue;
+                            const dE = deltaE2000(hexToLab(out[i]), hexToLab(out[j]));
+                            if (dE < 6) {
+                                const hsl = hexToHsl(out[i]);
+                                hsl.l = clamp(hsl.l + (Math.random() < 0.5 ? 4 : -4), 5, 95);
+                                out[i] = hslToHex(hsl.h, hsl.s, hsl.l);
+                                changed = true;
+                            }
+                        }
+                    }
+                    if (!changed) break;
+                }
+                return out.map(c => c.toUpperCase());
+            }
+
+            // ==================================================================
+            // === РЕЕСТР СТИЛЕЙ (со всеми параметрами)                        ===
+            // ==================================================================
+
+            // Базовый шаблон: каждый стиль задаёт «характер» через параметры
+            const STYLES = [
+                // --- Иконические цифровые ---
+                { id: 'cyberpunk', name: 'Киберпанк', group: 'Цифровые', icon: '<path d="M4 18V8l4-4h8l4 4v10"/><path d="M4 14h16"/>',
+                  scheme: 'split', hue: [280, 330], sat: [80, 100], light: [30, 65], spread: 1.0, jitter: 8, minDE: 15 },
+
+                { id: 'neon', name: 'Неон', group: 'Цифровые', icon: '<path d="M13 3L4 14h7l-1 7 9-11h-7z"/>',
+                  scheme: 'pentadic', hue: [0, 360], sat: [90, 100], light: [45, 65], spread: 1.0, jitter: 20, minDE: 18 },
+
+                { id: 'vaporwave', name: 'Vaporwave', group: 'Цифровые', icon: '<circle cx="12" cy="10" r="5"/><path d="M4 18h16M6 21h12"/>',
+                  scheme: 'split', hue: [190, 330], sat: [65, 90], light: [50, 75], spread: 1.0, jitter: 10, minDE: 12 },
+
+                { id: 'glitch', name: 'Глитч', group: 'Цифровые', icon: '<path d="M4 6h8v4H4zM12 10h8v4h-8zM4 14h8v4H4z" fill="currentColor" stroke="none" opacity="0.7"/>',
+                  scheme: 'tetradic', hue: [0, 360], sat: [95, 100], light: [40, 65], spread: 1.0, jitter: 25, minDE: 20 },
+
+                { id: 'matrix', name: 'Матрица', group: 'Цифровые', icon: '<path d="M4 6h4v4H4zM10 10h4v4h-4zM16 6h4v4h-4zM7 14h4v4H7zM13 18h4v2h-4z" fill="currentColor" stroke="none" opacity="0.7"/>',
+                  scheme: 'monochrome', hue: [120, 150], sat: [60, 85], light: [8, 90], spread: 0, jitter: 4, minDE: 12, monoFrom: 8, monoTo: 90 },
+
+                // --- Софт и пастель ---
+                { id: 'soft', name: 'Софт', group: 'Пастель', icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" opacity="0.5"/>',
+                  scheme: 'analogous', hue: [0, 360], sat: [35, 55], light: [65, 82], spread: 0.6, jitter: 8, minDE: 8 },
+
+                { id: 'soft-min', name: 'Софт минимализм', group: 'Пастель', icon: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8" opacity="0.6"/>',
+                  scheme: 'analogous', hue: [0, 360], sat: [15, 30], light: [78, 90], spread: 0.4, jitter: 6, minDE: 6 },
+
+                { id: 'pastel', name: 'Пастель', group: 'Пастель', icon: '<circle cx="9" cy="9" r="5"/><circle cx="15" cy="15" r="5"/>',
+                  scheme: 'analogous', hue: [0, 360], sat: [55, 80], light: [75, 88], spread: 0.6, jitter: 10, minDE: 8 },
+
+                { id: 'lavender', name: 'Лаванда', group: 'Пастель', icon: '<path d="M12 3v18M8 6c0 2 4 2 4 0M16 6c0 2-4 2-4 0M8 10c0 2 4 2 4 0M16 10c0 2-4 2-4 0M8 14c0 2 4 2 4 0M16 14c0 2-4 2-4 0"/>',
+                  scheme: 'analogous', hue: [260, 290], sat: [35, 55], light: [65, 85], spread: 0.4, jitter: 6, minDE: 7 },
+
+                { id: 'sakura', name: 'Сакура', group: 'Пастель', icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
+                  scheme: 'analogous', hue: [330, 360], sat: [50, 75], light: [70, 88], spread: 0.5, jitter: 8, minDE: 8 },
+
+                { id: 'blossom', name: 'Цветение', group: 'Пастель', icon: '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="6" cy="12" r="2"/>',
+                  scheme: 'pentadic', hue: [300, 360], sat: [55, 75], light: [72, 88], spread: 0.8, jitter: 10, minDE: 8 },
+
+                { id: 'pastel-pop', name: 'Пастель-поп', group: 'Пастель', icon: '<circle cx="8" cy="8" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="8" cy="16" r="4"/><circle cx="16" cy="16" r="4"/>',
+                  scheme: 'pentadic', hue: [0, 360], sat: [70, 85], light: [70, 85], spread: 1.0, jitter: 14, minDE: 10 },
+
+                // --- Природа ---
+                { id: 'nature', name: 'Природа', group: 'Природа', icon: '<path d="M12 20V8M12 8c0-3 3-6 6-6 0 3-3 6-6 6zM12 12c0-2-2-5-5-5 0 2 2 5 5 5z"/>',
+                  scheme: 'analogous', hue: [30, 160], sat: [35, 60], light: [35, 60], spread: 0.7, jitter: 12, minDE: 10 },
+
+                { id: 'forest', name: 'Лес', group: 'Природа', icon: '<path d="M12 3l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z"/>',
+                  scheme: 'analogous', hue: [60, 150], sat: [30, 55], light: [25, 55], spread: 0.5, jitter: 8, minDE: 10 },
+
+                { id: 'rainforest', name: 'Дождевой лес', group: 'Природа', icon: '<path d="M12 20V8M7 20V12M17 20V12M3 10c2 0 3-2 4-2M21 10c-2 0-3-2-4-2"/>',
+                  scheme: 'analogous', hue: [100, 180], sat: [45, 70], light: [20, 45], spread: 0.6, jitter: 10, minDE: 10 },
+
+                { id: 'tropical', name: 'Тропики', group: 'Природа', icon: '<path d="M12 20V10M12 10c0-4 4-6 8-6-1 4-4 6-8 6zM12 12c0-3-3-5-6-5 0 3 3 5 6 5z"/>',
+                  scheme: 'split', hue: [130, 190], sat: [65, 90], light: [45, 65], spread: 0.9, jitter: 14, minDE: 12 },
+
+                { id: 'ocean', name: 'Океан', group: 'Природа', icon: '<path d="M3 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M3 17c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
+                  scheme: 'analogous', hue: [160, 230], sat: [45, 70], light: [35, 65], spread: 0.6, jitter: 10, minDE: 10 },
+
+                { id: 'arctic', name: 'Арктика', group: 'Природа', icon: '<path d="M4 12l8-8 8 8-8 8z"/><path d="M12 4v16" opacity="0.4"/>',
+                  scheme: 'analogous', hue: [180, 220], sat: [20, 40], light: [75, 90], spread: 0.4, jitter: 6, minDE: 6 },
+
+                { id: 'glacier', name: 'Ледник', group: 'Природа', icon: '<path d="M12 3l6 9-6 9-6-9z"/><path d="M12 3v18M6 12h12" opacity="0.4"/>',
+                  scheme: 'analogous', hue: [180, 210], sat: [40, 65], light: [60, 82], spread: 0.5, jitter: 8, minDE: 8 },
+
+                { id: 'frost', name: 'Иней', group: 'Природа', icon: '<path d="M12 3v18M5 7l14 10M19 7L5 17"/><circle cx="12" cy="12" r="3" opacity="0.4"/>',
+                  scheme: 'analogous', hue: [190, 220], sat: [25, 45], light: [70, 88], spread: 0.4, jitter: 6, minDE: 6 },
+
+                { id: 'ice', name: 'Лёд', group: 'Природа', icon: '<path d="M12 3v18M3 12h18M5 5l14 14M19 5L5 19" opacity="0.8"/>',
+                  scheme: 'analogous', hue: [170, 210], sat: [30, 55], light: [70, 88], spread: 0.4, jitter: 8, minDE: 7 },
+
+                { id: 'desert', name: 'Пустыня', group: 'Природа', icon: '<circle cx="12" cy="10" r="4"/><path d="M2 20c3-4 6-4 9 0M13 20c3-4 6-4 9 0"/>',
+                  scheme: 'analogous', hue: [20, 55], sat: [40, 70], light: [50, 75], spread: 0.5, jitter: 10, minDE: 8 },
+
+                { id: 'sand', name: 'Песок', group: 'Природа', icon: '<path d="M2 18c4-3 8-3 12 0s8 3 8 0"/><path d="M2 13c4-3 8-3 12 0s8 3 8 0"/><path d="M2 8c4-3 8-3 12 0s8 3 8 0"/>',
+                  scheme: 'analogous', hue: [30, 50], sat: [30, 55], light: [55, 75], spread: 0.5, jitter: 8, minDE: 8 },
+
+                { id: 'terra', name: 'Терра', group: 'Природа', icon: '<circle cx="12" cy="12" r="8"/><path d="M6 10c2 0 2 2 4 2s2-2 4-2 2 2 4 2M6 14c2 0 2 2 4 2s2-2 4-2 2 2 4 2" opacity="0.7"/>',
+                  scheme: 'analogous', hue: [15, 45], sat: [35, 60], light: [40, 65], spread: 0.5, jitter: 10, minDE: 10 },
+
+                // --- Огонь/холод ---
+                { id: 'fire', name: 'Огонь', group: 'Стихии', icon: '<path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 3 2 3 4 0-2 0-5 0-8z"/>',
+                  scheme: 'analogous', hue: [0, 45], sat: [75, 100], light: [40, 65], spread: 0.6, jitter: 12, minDE: 12 },
+
+                { id: 'lava', name: 'Лава', group: 'Стихии', icon: '<path d="M5 20c0-4 3-5 4-8 1 2 3 2 3 0 1-3 4-3 4-1 1-2 3-2 3 2v7z"/><circle cx="10" cy="16" r="1" fill="currentColor"/>',
+                  scheme: 'analogous', hue: [0, 25], sat: [85, 100], light: [30, 55], spread: 0.4, jitter: 12, minDE: 12 },
+
+                { id: 'volcano', name: 'Вулкан', group: 'Стихии', icon: '<path d="M3 20l5-10h8l5 10z"/><path d="M8 10c1-2 7-2 8 0"/><circle cx="12" cy="6" r="2"/>',
+                  scheme: 'analogous', hue: [0, 30], sat: [70, 95], light: [25, 55], spread: 0.5, jitter: 10, minDE: 12 },
+
+                { id: 'sunset', name: 'Закат', group: 'Стихии', icon: '<circle cx="12" cy="14" r="5"/><path d="M3 19h18M6 8l1 1M12 5v2M18 8l-1 1"/>',
+                  scheme: 'analogous', hue: [0, 50], sat: [65, 90], light: [45, 70], spread: 0.7, jitter: 12, minDE: 10 },
+
+                { id: 'sunrise', name: 'Рассвет', group: 'Стихии', icon: '<path d="M3 18h18M6 14a6 6 0 0 1 12 0"/><path d="M12 4v4M5 7l2 2M19 7l-2 2"/>',
+                  scheme: 'analogous', hue: [20, 60], sat: [55, 80], light: [55, 80], spread: 0.6, jitter: 10, minDE: 8 },
+
+                { id: 'storm', name: 'Шторм', group: 'Стихии', icon: '<path d="M4 10c0-3 3-5 6-4 1-2 5-2 6 1 3 0 4 3 2 5H6c-2 0-2-2-2-2z"/><path d="M10 14l-2 4M14 14l-2 4"/>',
+                  scheme: 'analogous', hue: [200, 240], sat: [15, 35], light: [30, 55], spread: 0.5, jitter: 8, minDE: 8 },
+
+                // --- Тёмные ---
+                { id: 'dark-fantasy', name: 'Дарк фэнтези', group: 'Тёмные', icon: '<path d="M20 15a8 8 0 1 1-11-11 6 6 0 0 0 11 11z"/>',
+                  scheme: 'split', hue: [200, 350], sat: [25, 50], light: [10, 35], spread: 0.8, jitter: 14, minDE: 8 },
+
+                { id: 'midnight', name: 'Полночь', group: 'Тёмные', icon: '<circle cx="15" cy="12" r="7"/><circle cx="9" cy="12" r="7" fill="#18181f" stroke="none"/><circle cx="10" cy="8" r="1" fill="currentColor"/>',
+                  scheme: 'analogous', hue: [220, 260], sat: [35, 55], light: [8, 30], spread: 0.4, jitter: 8, minDE: 6 },
+
+                { id: 'spooky', name: 'Жуть', group: 'Тёмные', icon: '<circle cx="12" cy="12" r="8"/><circle cx="9" cy="11" r="1.2" fill="currentColor"/><circle cx="15" cy="11" r="1.2" fill="currentColor"/><path d="M8 16c2-2 6-2 8 0"/>',
+                  scheme: 'split', hue: [260, 320], sat: [50, 80], light: [15, 40], spread: 0.7, jitter: 12, minDE: 10 },
+
+                { id: 'enigma', name: 'Энигма', group: 'Тёмные', icon: '<circle cx="12" cy="12" r="8"/><path d="M9 10c0-2 2-3 3-2s1 3-1 4v1M12 16v1" stroke-width="2"/>',
+                  scheme: 'analogous', hue: [240, 310], sat: [40, 65], light: [20, 45], spread: 0.6, jitter: 10, minDE: 9 },
+
+                { id: 'royal', name: 'Роял', group: 'Тёмные', icon: '<path d="M4 18l3-10 5 6 5-6 3 10z"/><path d="M4 18h16"/>',
+                  scheme: 'analogous', hue: [250, 290], sat: [50, 75], light: [20, 45], spread: 0.4, jitter: 8, minDE: 8 },
+
+                { id: 'industrial', name: 'Индастриал', group: 'Тёмные', icon: '<rect x="4" y="10" width="4" height="10"/><rect x="10" y="6" width="4" height="14"/><rect x="16" y="12" width="4" height="8"/>',
+                  scheme: 'split', hue: [0, 220], sat: [15, 35], light: [25, 55], spread: 0.6, jitter: 10, minDE: 10 },
+
+                { id: 'military', name: 'Милитари', group: 'Тёмные', icon: '<path d="M5 6l7 3 7-3v12l-7-3-7 3z"/><path d="M12 9v9" opacity="0.5"/>',
+                  scheme: 'analogous', hue: [60, 110], sat: [20, 40], light: [25, 45], spread: 0.4, jitter: 8, minDE: 8 },
+
+                { id: 'steampunk', name: 'Стимпанк', group: 'Тёмные', icon: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+                  scheme: 'analogous', hue: [15, 45], sat: [40, 65], light: [20, 45], spread: 0.5, jitter: 8, minDE: 9 },
+
+                { id: 'galaxy', name: 'Галактика', group: 'Тёмные', icon: '<circle cx="12" cy="12" r="8"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="16" cy="9" r="0.8" fill="currentColor"/><circle cx="10" cy="16" r="0.8" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/>',
+                  scheme: 'analogous', hue: [250, 300], sat: [50, 75], light: [15, 45], spread: 0.8, jitter: 16, minDE: 10 },
+
+                { id: 'space', name: 'Космос', group: 'Тёмные', icon: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/><circle cx="18" cy="6" r="1" fill="currentColor"/>',
+                  scheme: 'analogous', hue: [230, 280], sat: [45, 70], light: [12, 40], spread: 0.7, jitter: 12, minDE: 9 },
+
+                // --- Природные атмосферы ---
+                { id: 'aurora', name: 'Аврора', group: 'Атмосфера', icon: '<path d="M3 8c3 0 4 4 7 4s4-4 7-4 4 4 4 4M3 14c3 0 4 4 7 4s4-4 7-4 4 4 4 4"/>',
+                  scheme: 'split', hue: [130, 200], sat: [60, 85], light: [40, 65], spread: 0.9, jitter: 14, minDE: 12 },
+
+                { id: 'sunny', name: 'Лето', group: 'Атмосфера', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+                  scheme: 'split', hue: [20, 60], sat: [75, 95], light: [50, 75], spread: 0.9, jitter: 14, minDE: 12 },
+
+                { id: 'spring', name: 'Весна', group: 'Атмосфера', icon: '<path d="M12 3v6M12 15v6M3 12h6M15 12h6M6 6l4 4M14 14l4 4M18 6l-4 4M10 14l-4 4"/>',
+                  scheme: 'analogous', hue: [80, 140], sat: [50, 75], light: [55, 80], spread: 0.6, jitter: 12, minDE: 9 },
+
+                { id: 'autumn', name: 'Осень', group: 'Атмосфера', icon: '<path d="M12 20V8c0-3 3-5 6-5 0 3-3 5-6 5zM12 12c0-2-2-4-5-4 0 2 2 4 5 4z"/>',
+                  scheme: 'analogous', hue: [10, 50], sat: [60, 85], light: [40, 65], spread: 0.6, jitter: 12, minDE: 10 },
+
+                { id: 'winter', name: 'Зима', group: 'Атмосфера', icon: '<path d="M12 3v18M5 7l14 10M19 7L5 17"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
+                  scheme: 'analogous', hue: [200, 230], sat: [20, 45], light: [70, 90], spread: 0.4, jitter: 6, minDE: 6 },
+
+                { id: 'tropical-2', name: 'Коралл', group: 'Атмосфера', icon: '<path d="M6 20V8c0-2 3-2 3 0v4M12 20V4M18 20V8c0-2-3-2-3 0v4"/>',
+                  scheme: 'analogous', hue: [0, 25], sat: [55, 80], light: [55, 78], spread: 0.5, jitter: 10, minDE: 8 },
+
+                // --- Металлы ---
+                { id: 'gold', name: 'Золото', group: 'Металлы', icon: '<path d="M6 8h12l3 5-9 7-9-7z"/><path d="M6 8l3 5h6l3-5M12 13v7"/>',
+                  scheme: 'monochrome', hue: [35, 50], sat: [55, 80], light: [30, 85], spread: 0, jitter: 4, minDE: 10, monoFrom: 30, monoTo: 85 },
+
+                { id: 'silver', name: 'Серебро', group: 'Металлы', icon: '<circle cx="12" cy="12" r="8"/><path d="M6 8c4 2 8 2 12 0M6 16c4-2 8-2 12 0" opacity="0.5"/>',
+                  scheme: 'monochrome', hue: [200, 220], sat: [3, 15], light: [35, 90], spread: 0, jitter: 4, minDE: 8, monoFrom: 35, monoTo: 90 },
+
+                { id: 'bronze', name: 'Бронза', group: 'Металлы', icon: '<circle cx="12" cy="10" r="5"/><path d="M8 14l-2 6h12l-2-6"/>',
+                  scheme: 'monochrome', hue: [15, 35], sat: [35, 60], light: [25, 75], spread: 0, jitter: 4, minDE: 8, monoFrom: 25, monoTo: 75 },
+
+                { id: 'rust', name: 'Ржавчина', group: 'Металлы', icon: '<path d="M5 5h14v14H5z"/><path d="M9 9h2v2H9zM13 13h2v2h-2zM9 15h1v1H9z" fill="currentColor" stroke="none" opacity="0.6"/>',
+                  scheme: 'analogous', hue: [10, 30], sat: [45, 70], light: [30, 55], spread: 0.4, jitter: 10, minDE: 8 },
+
+                // --- Художественные ---
+                { id: 'brutalism', name: 'Брутализм', group: 'Арт', icon: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
+                  scheme: 'tetradic', hue: [0, 360], sat: [90, 100], light: [45, 65], spread: 1.0, jitter: 20, minDE: 20 },
+
+                { id: 'retro', name: 'Ретро', group: 'Арт', icon: '<rect x="4" y="8" width="16" height="10" rx="2"/><circle cx="9" cy="13" r="2"/><path d="M15 12h3M15 15h3"/>',
+                  scheme: 'analogous', hue: [10, 60], sat: [50, 75], light: [45, 70], spread: 0.5, jitter: 10, minDE: 9 },
+
+                { id: 'vintage', name: 'Винтаж', group: 'Арт', icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5" opacity="0.4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+                  scheme: 'analogous', hue: [20, 50], sat: [30, 50], light: [40, 65], spread: 0.4, jitter: 8, minDE: 8 },
+
+                { id: 'pop-art', name: 'Поп-арт', group: 'Арт', icon: '<circle cx="12" cy="12" r="7"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8 15c2 2 6 2 8 0"/>',
+                  scheme: 'pentadic', hue: [0, 360], sat: [90, 100], light: [50, 70], spread: 1.0, jitter: 14, minDE: 18 },
+
+                { id: 'memphis', name: 'Мемфис', group: 'Арт', icon: '<circle cx="7" cy="7" r="3"/><rect x="13" y="4" width="7" height="6" rx="1"/><path d="M4 17l3-3M14 18l6-4"/>',
+                  scheme: 'tetradic', hue: [0, 360], sat: [80, 100], light: [55, 75], spread: 1.0, jitter: 18, minDE: 16 },
+
+                { id: 'psychedelic', name: 'Психоделика', group: 'Арт', icon: '<path d="M12 3c3 3 3 6 0 9s-3 6 0 9M12 3c-3 3-3 6 0 9s3 6 0 9"/><path d="M3 12h18" opacity="0.4"/>',
+                  scheme: 'pentadic', hue: [0, 360], sat: [95, 100], light: [50, 70], spread: 1.0, jitter: 30, minDE: 22 },
+
+                { id: 'art-deco', name: 'Арт-деко', group: 'Арт', icon: '<path d="M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/>',
+                  scheme: 'analogous', hue: [35, 50], sat: [50, 75], light: [30, 70], spread: 0.4, jitter: 6, minDE: 10 },
+
+                { id: 'boho', name: 'Бохо', group: 'Арт', icon: '<circle cx="12" cy="12" r="7"/><path d="M5 12h14M12 5v14M7 7l10 10M17 7L7 17" opacity="0.5"/>',
+                  scheme: 'analogous', hue: [15, 50], sat: [35, 60], light: [50, 72], spread: 0.5, jitter: 10, minDE: 8 },
+
+                { id: 'duotone', name: 'Дуотон', group: 'Арт', icon: '<rect x="4" y="4" width="7" height="16" fill="currentColor" stroke="none" opacity="0.7"/><rect x="13" y="4" width="7" height="16" fill="currentColor" stroke="none" opacity="0.3"/>',
+                  scheme: 'complementary', hue: [0, 360], sat: [55, 80], light: [30, 70], spread: 0.8, jitter: 6, minDE: 12 },
+
+                { id: 'minimal', name: 'Минимал', group: 'Арт', icon: '<rect x="4" y="4" width="16" height="16"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none" opacity="0.4"/>',
+                  scheme: 'monochrome', hue: [0, 360], sat: [3, 15], light: [25, 90], spread: 0, jitter: 4, minDE: 10, monoFrom: 25, monoTo: 90 },
+
+                { id: 'monochrome', name: 'Монохром', group: 'Арт', icon: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
+                  scheme: 'monochrome', hue: [0, 360], sat: [10, 25], light: [15, 90], spread: 0, jitter: 4, minDE: 10, monoFrom: 15, monoTo: 90 },
+
+                { id: 'sepia', name: 'Сепия', group: 'Арт', icon: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" opacity="0.5"/>',
+                  scheme: 'monochrome', hue: [25, 45], sat: [30, 45], light: [20, 80], spread: 0, jitter: 4, minDE: 8, monoFrom: 20, monoTo: 80 },
+
+                { id: 'paper', name: 'Бумага', group: 'Арт', icon: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+                  scheme: 'monochrome', hue: [40, 50], sat: [5, 15], light: [20, 90], spread: 0, jitter: 3, minDE: 8, monoFrom: 20, monoTo: 90 },
+
+                { id: 'newspaper', name: 'Газета', group: 'Арт', icon: '<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M7 9h6M7 12h10M7 15h10M15 9h2"/>',
+                  scheme: 'monochrome', hue: [0, 360], sat: [2, 8], light: [25, 90], spread: 0, jitter: 2, minDE: 8, monoFrom: 25, monoTo: 90 },
+
+                { id: 'vinyl', name: 'Винил', group: 'Арт', icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+                  scheme: 'monochrome', hue: [0, 360], sat: [5, 20], light: [10, 80], spread: 0, jitter: 4, minDE: 8, monoFrom: 10, monoTo: 80 },
+
+                { id: 'origami', name: 'Оригами', group: 'Арт', icon: '<path d="M3 20L12 4l9 16z"/><path d="M12 4v16M3 20h18" opacity="0.5"/>',
+                  scheme: 'analogous', hue: [0, 360], sat: [40, 65], light: [40, 70], spread: 0.7, jitter: 12, minDE: 10 },
+
+                { id: 'candy', name: 'Конфета', group: 'Арт', icon: '<circle cx="12" cy="12" r="6"/><path d="M6 6l-2-2M18 6l2-2M6 18l-2 2M18 18l2 2"/>',
+                  scheme: 'pentadic', hue: [0, 360], sat: [75, 95], light: [60, 78], spread: 1.0, jitter: 16, minDE: 12 },
+
+                { id: 'mushroom', name: 'Грибы', group: 'Арт', icon: '<path d="M4 12c0-4 4-7 8-7s8 3 8 7z"/><path d="M10 12v6h4v-6"/>',
+                  scheme: 'analogous', hue: [10, 40], sat: [40, 65], light: [35, 65], spread: 0.5, jitter: 10, minDE: 10 },
+
+                // --- Утилитарные ---
+                { id: 'coffee', name: 'Кофе', group: 'Утилитарные', icon: '<path d="M4 8h12v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/>',
+                  scheme: 'analogous', hue: [20, 40], sat: [35, 55], light: [25, 55], spread: 0.4, jitter: 8, minDE: 8 },
+
+                { id: 'matcha', name: 'Матча', group: 'Утилитарные', icon: '<path d="M6 4h12v4a6 6 0 0 1-12 0zM8 14c2 1 6 1 8 0M9 18h6"/>',
+                  scheme: 'analogous', hue: [75, 110], sat: [35, 55], light: [30, 65], spread: 0.4, jitter: 8, minDE: 9 },
+
+                { id: 'mint', name: 'Мята', group: 'Утилитарные', icon: '<path d="M12 3c5 3 5 9 0 18-5-9-5-15 0-18z"/><path d="M12 8v10" opacity="0.5"/>',
+                  scheme: 'analogous', hue: [150, 180], sat: [40, 65], light: [60, 82], spread: 0.4, jitter: 8, minDE: 7 },
+
+                { id: 'plum', name: 'Слива', group: 'Утилитарные', icon: '<circle cx="12" cy="14" r="6"/><path d="M12 8c0-3 2-4 4-4"/>',
+                  scheme: 'analogous', hue: [290, 320], sat: [40, 65], light: [25, 55], spread: 0.4, jitter: 8, minDE: 9 },
+
+                { id: 'peach', name: 'Персик', group: 'Утилитарные', icon: '<circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 1-3 3-3"/>',
+                  scheme: 'analogous', hue: [10, 30], sat: [65, 85], light: [65, 82], spread: 0.4, jitter: 8, minDE: 7 },
+
+                { id: 'cherry', name: 'Вишня', group: 'Утилитарные', icon: '<circle cx="8" cy="16" r="4"/><circle cx="16" cy="16" r="4"/><path d="M8 12c0-4 4-6 4-9M16 12c0-4-4-6-4-9"/>',
+                  scheme: 'analogous', hue: [340, 360], sat: [70, 90], light: [35, 60], spread: 0.4, jitter: 10, minDE: 9 },
+
+                // --- Яркие характеры ---
+                { id: 'toxic', name: 'Токсичный', group: 'Характер', icon: '<circle cx="12" cy="12" r="8"/><path d="M8 10a1.5 1.5 0 1 0 0 3M16 10a1.5 1.5 0 1 1 0 3M9 16c1-1 5-1 6 0"/>',
+                  scheme: 'split', hue: [70, 120], sat: [85, 100], light: [45, 65], spread: 0.7, jitter: 12, minDE: 14 },
+
+                { id: 'magic', name: 'Магия', group: 'Характер', icon: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle cx="19" cy="5" r="1" fill="currentColor"/>',
+                  scheme: 'pentadic', hue: [260, 340], sat: [60, 85], light: [45, 70], spread: 0.9, jitter: 14, minDE: 12 },
+
+                { id: 'carnival', name: 'Карнавал', group: 'Характер', icon: '<path d="M3 20l4-6 5 3 5-3 4 6z"/><circle cx="8" cy="9" r="2"/><circle cx="16" cy="9" r="2"/>',
+                  scheme: 'pentadic', hue: [0, 360], sat: [75, 95], light: [55, 75], spread: 1.0, jitter: 16, minDE: 14 },
+
+                { id: 'lab', name: 'Лаборатория', group: 'Характер', icon: '<path d="M9 3v6l-4 10h14L15 9V3"/><path d="M9 3h6M7 15h10"/>',
+                  scheme: 'analogous', hue: [160, 200], sat: [55, 80], light: [45, 70], spread: 0.5, jitter: 10, minDE: 10 },
+
+                { id: 'cyber-forest', name: 'Кибер-лес', group: 'Характер', icon: '<path d="M12 3l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z"/><path d="M4 21h16" opacity="0.5"/>',
+                  scheme: 'split', hue: [100, 180], sat: [70, 95], light: [30, 65], spread: 0.8, jitter: 16, minDE: 12 },
+
+                { id: 'art-nouveau', name: 'Арт-нуво', group: 'Арт', icon: '<path d="M12 3c3 3 3 6 0 9s-3 6 0 9M12 12c3 0 6-3 6-6s-3-3-3 0 3 3 3 6"/>',
+                  scheme: 'analogous', hue: [90, 140], sat: [30, 50], light: [45, 70], spread: 0.5, jitter: 8, minDE: 8 },
+
+                { id: 'tron', name: 'Tron', group: 'Цифровые', icon: '<path d="M3 6h18M3 18h18M6 3v18M18 3v18"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+                  scheme: 'split', hue: [180, 200], sat: [80, 100], light: [35, 60], spread: 0.6, jitter: 8, minDE: 14 },
+
+                { id: 'bioshock', name: 'Биошок', group: 'Цифровые', icon: '<circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14" opacity="0.6"/>',
+                  scheme: 'split', hue: [20, 200], sat: [55, 80], light: [30, 65], spread: 0.8, jitter: 12, minDE: 12 },
+
+                { id: 'pixel', name: 'Пиксель', group: 'Цифровые', icon: '<rect x="4" y="4" width="5" height="5"/><rect x="10" y="10" width="5" height="5"/><rect x="15" y="15" width="5" height="5"/><rect x="15" y="4" width="5" height="5"/>',
+                  scheme: 'pentadic', hue: [0, 360], sat: [80, 100], light: [50, 70], spread: 1.0, jitter: 12, minDE: 14 },
+
+                { id: 'gameboy', name: 'GameBoy', group: 'Цифровые', icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="7" y="7" width="10" height="7" rx="1"/><circle cx="9" cy="17" r="1.2" fill="currentColor"/><circle cx="15" cy="17" r="1.2" fill="currentColor"/>',
+                  scheme: 'monochrome', hue: [90, 130], sat: [25, 50], light: [25, 85], spread: 0, jitter: 4, minDE: 10, monoFrom: 25, monoTo: 85 },
+
+                { id: 'risograph', name: 'Risograph', group: 'Цифровые', icon: '<circle cx="9" cy="9" r="4"/><circle cx="15" cy="15" r="4"/>',
+                  scheme: 'duotone', hue: [0, 360], sat: [55, 80], light: [45, 70], spread: 0.5, jitter: 8, minDE: 12 },
+
+                { id: 'synthwave', name: 'Synthwave', group: 'Цифровые', icon: '<path d="M3 18l3-6 3 3 3-6 3 3 3-6"/><path d="M3 21h18"/>',
+                  scheme: 'split', hue: [280, 340], sat: [80, 100], light: [45, 65], spread: 0.9, jitter: 12, minDE: 14 },
+
+                { id: 'deep-sea', name: 'Глубина', group: 'Природа', icon: '<path d="M3 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><circle cx="12" cy="17" r="2"/>',
+                  scheme: 'analogous', hue: [200, 250], sat: [55, 80], light: [20, 45], spread: 0.5, jitter: 10, minDE: 10 },
+
+                { id: 'bamboo', name: 'Бамбук', group: 'Природа', icon: '<path d="M8 3v18M16 3v18M4 8h4M14 8h4M4 14h4M14 14h4"/>',
+                  scheme: 'analogous', hue: [80, 130], sat: [30, 55], light: [40, 65], spread: 0.4, jitter: 8, minDE: 9 },
+
+                { id: 'lagoon', name: 'Лагуна', group: 'Природа', icon: '<path d="M3 15c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><circle cx="18" cy="6" r="2"/>',
+                  scheme: 'analogous', hue: [160, 200], sat: [55, 80], light: [55, 78], spread: 0.4, jitter: 8, minDE: 9 },
+
+                { id: 'orchid', name: 'Орхидея', group: 'Пастель', icon: '<circle cx="12" cy="12" r="2"/><path d="M12 5a3 3 0 0 1 3 3M12 19a3 3 0 0 0 3-3M5 12a3 3 0 0 0 3 3M19 12a3 3 0 0 1-3 3"/>',
+                  scheme: 'analogous', hue: [290, 330], sat: [40, 60], light: [65, 82], spread: 0.4, jitter: 8, minDE: 8 },
+
+                { id: 'butterfly', name: 'Бабочка', group: 'Пастель', icon: '<path d="M12 12c-3-3-8-3-8 0s5 3 8 0c3 3 8 3 8 0s-5-3-8 0z"/><path d="M12 12v5"/>',
+                  scheme: 'pentadic', hue: [0, 360], sat: [55, 75], light: [68, 85], spread: 1.0, jitter: 14, minDE: 9 },
+
+                { id: 'pastel-goth', name: 'Пастель-гот', group: 'Пастель', icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="#18181f" stroke="none"/>',
+                  scheme: 'analogous', hue: [250, 290], sat: [20, 40], light: [35, 78], spread: 0.5, jitter: 10, minDE: 9 },
+            ];
+
+            // Стили, где требуется монохромный алгоритм (по параметру monoFrom/monoTo)
+            // остальные используют buildPalette()
+
+            // ==================================================================
+            // === ГЕНЕРАЦИЯ ДЛЯ КАЖДОГО СТИЛЯ                                     ===
+            // ==================================================================
+
+            function generateForStyle(style) {
+                // Выбираем базовый оттенок в заданном диапазоне
+                const hueMin = style.hue[0], hueMax = style.hue[1];
+                const baseHue = hueMin + Math.random() * (hueMax - hueMin);
+                const baseSat = (style.sat[0] + style.sat[1]) / 2;
+                const baseLight = (style.light[0] + style.light[1]) / 2;
+
+                let colors;
+
+                if (style.scheme === 'monochrome') {
+                    // Специальный путь — монохромная шкала
+                    const hueJit = (Math.random() - 0.5) * (style.jitter || 4);
+                    const h = baseHue + hueJit;
+                    colors = buildMonochromePalette(
+                        h,
+                        baseSat,
+                        style.monoFrom ?? 15,
+                        style.monoTo ?? 90,
+                        5
+                    );
+                } else {
+                    colors = buildPalette({
+                        baseHue,
+                        baseSat,
+                        baseLight,
+                        scheme: style.scheme,
+                        spread: style.spread ?? 0.7,
+                        lightRange: style.light,
+                        satRange: style.sat,
+                        minDeltaE: style.minDE ?? 8,
+                        jitter: style.jitter ?? 12,
+                    });
+                }
+
+                // Убеждаемся, что получилось 5 цветов
+                if (colors.length < 5) {
+                    while (colors.length < 5) colors.push(hslToHex(baseHue, baseSat, baseLight));
+                }
+
+                return colors;
+            }
+
+            // ==================================================================
+            // === UI И КОЛЛЕКЦИЯ                                                 ===
+            // ==================================================================
+
+            const ICONS = {
+                save: '<svg class="ico" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4"/><circle cx="12" cy="15" r="1.6"/></svg>',
+                copy: '<svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+                trash: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13h10l1-13"/></svg>',
+                x: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+                palette: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5 1-2 2-2h1.5a2.5 2.5 0 0 0 2.5-2.5C20 7.5 16.5 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.5" r="1" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor"/></svg>',
+                dots: '<svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+                star: '<svg class="ico ico-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.1L12 17l-5.6 3 1.3-6.1L3 9.6l6.3-.7z"/></svg>',
+                lock: '<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+                unlock: '<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7-2.6"/></svg>',
+                pencil: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 20l4-1 10-10-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>',
+            };
+
+            const STORAGE_KEY = 'colorglider_collection_v4';
+            let collection = { palettes: [], colors: [] };
+
+            function normalizeCollection(c) {
+                if (c.palettes) c.palettes.forEach(p => { if (typeof p.favorite !== 'boolean') p.favorite = false; if (!p.name) p.name = 'Палитра'; });
+                if (c.colors) c.colors.forEach(x => { if (typeof x.favorite !== 'boolean') x.favorite = false; });
+                return c;
+            }
+
+            function loadCollection() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.palettes) && Array.isArray(parsed.colors)) {
+                            collection = normalizeCollection(parsed);
+                        }
+                    }
+                } catch(e) { console.warn(e); }
+            }
+
+            function saveCollection() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collection)); }
+                catch(e) { console.warn(e); }
+            }
+
+            function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+            function savePaletteToCollection(colors, name) {
+                if (!colors?.length) return;
+                const signature = colors.map(c => c.toUpperCase()).join(',');
+                if (collection.palettes.some(p => p.colors.map(c => c.toUpperCase()).join(',') === signature)) {
+                    showToast('Такая палитра уже есть');
+                    return;
+                }
+                collection.palettes.unshift({
+                    id: uid(), name: name || 'Палитра',
+                    colors: colors.map(c => c.toUpperCase()),
+                    favorite: false,
+                    date: Date.now()
+                });
+                saveCollection();
+                updateCollectionBadge();
+                if ($('section-collection').classList.contains('active')) renderCollection();
+                showToast('Палитра сохранена');
+            }
+
+            function saveColorToCollection(hex) {
+                hex = hex.toUpperCase();
+                if (collection.colors.some(c => c.hex === hex)) {
+                    showToast('Этот цвет уже сохранён');
+                    return;
+                }
+                collection.colors.unshift({ id: uid(), hex, favorite: false, date: Date.now() });
+                saveCollection();
+                updateCollectionBadge();
+                if ($('section-collection').classList.contains('active')) renderCollection();
+                showToast('Цвет сохранён');
+            }
+
+            function removePaletteFromCollection(id) {
+                collection.palettes = collection.palettes.filter(p => p.id !== id);
+                saveCollection(); updateCollectionBadge(); renderCollection();
+                showToast('Палитра удалена');
+            }
+
+            function removeColorFromCollection(id) {
+                collection.colors = collection.colors.filter(c => c.id !== id);
+                saveCollection(); updateCollectionBadge(); renderCollection();
+                showToast('Цвет удалён');
+            }
+
+            function toggleFavoritePalette(id) {
+                const p = collection.palettes.find(x => x.id === id);
+                if (!p) return;
+                p.favorite = !p.favorite;
+                saveCollection(); renderCollection();
+                showToast(p.favorite ? 'Добавлено в избранное' : 'Убрано из избранного');
+            }
+
+            function toggleFavoriteColor(id) {
+                const c = collection.colors.find(x => x.id === id);
+                if (!c) return;
+                c.favorite = !c.favorite;
+                saveCollection(); renderCollection();
+                showToast(c.favorite ? 'Добавлено в избранное' : 'Убрано из избранного');
+            }
+
+            function renamePalette(id, newName) {
+                const p = collection.palettes.find(x => x.id === id);
+                if (!p) return;
+                const trimmed = (newName || '').trim();
+                if (!trimmed) { showToast('Название не может быть пустым'); return; }
+                p.name = trimmed.slice(0, 60);
+                saveCollection(); renderCollection();
+                showToast('Название обновлено');
+            }
+
+            function updateCollectionBadge() {
+                const tab = document.querySelector('.tab[data-tab="collection"]');
+                if (!tab) return;
+                const total = collection.palettes.length + collection.colors.length;
+                let badge = tab.querySelector('.tab-badge');
+                if (total > 0) {
+                    if (!badge) {
+                        badge = document.createElement('span');
+                        badge.className = 'tab-badge';
+                        tab.appendChild(badge);
+                    }
+                    badge.textContent = total;
+                } else if (badge) badge.remove();
+            }
+
+            function renderPreviewSquare(innerId, colors, show) {
+                const inner = $(innerId);
+                const square = inner.parentElement;
+                inner.innerHTML = '';
+                colors.forEach(hex => {
+                    const d = document.createElement('div');
+                    d.style.backgroundColor = hex;
+                    const label = document.createElement('span');
+                    label.className = 'preview-hex';
+                    label.textContent = hex.toUpperCase();
+                    label.style.color = getTextColor(hex);
+                    d.appendChild(label);
+                    d.addEventListener('click', () => {
+                        copyText(hex.toUpperCase()).then(() => showToast('Скопирован ' + hex.toUpperCase()));
+                    });
+                    inner.appendChild(d);
+                });
+                if (show !== false) square.classList.add('show');
+            }
+
+            function getTextColor(hex) {
+                if (!hex || hex.length !== 7) return '#ffffff';
+                const lum = relativeLuminance(hex);
+                return lum > 0.55 ? '#111111' : '#ffffff';
+            }
+
+            const locks = {
+                explore: new Set(),
+                random: new Set(),
+                create: new Set()
+            };
+
+            function renderPalette(container, colors, lockSet) {
+                container.innerHTML = '';
+                colors.forEach((hex, idx) => {
+                    const isLocked = lockSet ? lockSet.has(idx) : false;
+                    const card = document.createElement('div');
+                    card.className = 'color-card' + (isLocked ? ' locked' : '');
+
+                    const swatch = document.createElement('div');
+                    swatch.className = 'color-swatch';
+                    swatch.style.backgroundColor = hex;
+                    swatch.style.color = getTextColor(hex);
+                    swatch.textContent = hex.toUpperCase();
+
+                    const actionsWrap = document.createElement('div');
+                    actionsWrap.className = 'swatch-actions';
+
+                    if (lockSet) {
+                        const lockBtn = document.createElement('button');
+                        lockBtn.className = 'swatch-btn lock-btn' + (isLocked ? ' is-locked' : '');
+                        lockBtn.innerHTML = isLocked ? ICONS.lock : ICONS.unlock;
+                        lockBtn.title = isLocked ? 'Разблокировать' : 'Заблокировать цвет';
+                        lockBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (lockSet.has(idx)) lockSet.delete(idx);
+                            else lockSet.add(idx);
+                            renderPalette(container, colors, lockSet);
+                        });
+                        actionsWrap.appendChild(lockBtn);
+                    }
+
+                    const saveBtn = document.createElement('button');
+                    saveBtn.className = 'swatch-btn';
+                    saveBtn.innerHTML = ICONS.save;
+                    saveBtn.title = 'Сохранить цвет';
+                    saveBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        saveColorToCollection(hex);
+                        saveBtn.style.transform = 'scale(1.3)';
+                        setTimeout(() => saveBtn.style.transform = '', 200);
+                    });
+                    actionsWrap.appendChild(saveBtn);
+
+                    swatch.appendChild(actionsWrap);
+
+                    const code = document.createElement('div');
+                    code.className = 'color-code';
+                    code.textContent = hex.toUpperCase();
+
+                    card.appendChild(swatch);
+                    card.appendChild(code);
+
+                    card.addEventListener('click', () => {
+                        copyText(hex.toUpperCase()).then(() => showToast('Скопирован ' + hex.toUpperCase()));
+                    });
+
+                    container.appendChild(card);
+                });
+            }
+
+            function copyPalette(colors) {
+                if (!colors.length) return;
+                copyText(colors.map(c => c.toUpperCase()).join(', '))
+                    .then(() => showToast('Палитра скопирована'));
+            }
+
+            // ==================================================================
+            // === РЕНДЕР СТИЛЕЙ С ГРУППАМИ                                      ===
+            // ==================================================================
+
+            let activeStyle = 'cyberpunk';
+            let exploreColors = [];
+            let explorePreviewActive = false;
+
+            function renderStyles() {
+                const container = $('stylesContainer');
+                container.innerHTML = '';
+
+                // Группируем стили по group
+                const groups = {};
+                const groupOrder = [];
+                STYLES.forEach(style => {
+                    const g = style.group || 'Прочее';
+                    if (!groups[g]) { groups[g] = []; groupOrder.push(g); }
+                    groups[g].push(style);
+                });
+
+                groupOrder.forEach(groupName => {
+                    const label = document.createElement('div');
+                    label.className = 'style-group-label';
+                    label.textContent = groupName;
+                    container.appendChild(label);
+
+                    const grid = document.createElement('div');
+                    grid.className = 'styles-grid';
+
+                    groups[groupName].forEach(style => {
+                        const chip = document.createElement('div');
+                        chip.className = 'style-chip' + (style.id === activeStyle ? ' active' : '');
+                        chip.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${style.icon}</svg><span>${style.name}</span>`;
+                        chip.addEventListener('click', () => {
+                            activeStyle = style.id;
+                            document.querySelectorAll('.style-chip').forEach(c => c.classList.remove('active'));
+                            chip.classList.add('active');
+                            generateExplore();
+                        });
+                        grid.appendChild(chip);
+                    });
+
+                    container.appendChild(grid);
+                });
+            }
+
+            function generateExplore() {
+                const style = STYLES.find(s => s.id === activeStyle);
+                if (!style) return;
+                const newColors = generateForStyle(style);
+                const finalColors = applyLocks(newColors, exploreColors, locks.explore);
+                exploreColors = finalColors;
+                renderPalette($('explorePalette'), exploreColors, locks.explore);
+                if (explorePreviewActive) {
+                    renderPreviewSquare('explorePreviewInner', exploreColors, true);
+                }
+            }
+
+            function getStyleName(id) {
+                return STYLES.find(s => s.id === id)?.name || 'Палитра';
+            }
+
+            // ==================================================================
+            // === RANDOM                                                         ===
+            // ==================================================================
+
+            let randomColors = [];
+            let randomPreviewActive = false;
+
+            function generateRandom() {
+                // 8 режимов: 4 гармонические схемы + свободные
+                const mode = Math.floor(Math.random() * 8);
+                let colors;
+
+                if (mode === 0) {
+                    // Аналоговая
+                    colors = buildPalette({
+                        baseHue: Math.random() * 360,
+                        baseSat: 50 + Math.random() * 40,
+                        baseLight: 40 + Math.random() * 30,
+                        scheme: 'analogous',
+                        spread: 0.7,
+                        lightRange: [25, 85], satRange: [30, 100],
+                        minDeltaE: 10, jitter: 14,
+                    });
+                } else if (mode === 1) {
+                    // Комплементарная
+                    colors = buildPalette({
+                        baseHue: Math.random() * 360,
+                        baseSat: 60 + Math.random() * 35,
+                        baseLight: 45 + Math.random() * 25,
+                        scheme: 'complementary',
+                        spread: 0.9,
+                        lightRange: [25, 80], satRange: [40, 100],
+                        minDeltaE: 14, jitter: 12,
+                    });
+                } else if (mode === 2) {
+                    // Триада
+                    colors = buildPalette({
+                        baseHue: Math.random() * 360,
+                        baseSat: 55 + Math.random() * 40,
+                        baseLight: 45 + Math.random() * 25,
+                        scheme: 'triadic',
+                        spread: 0.9,
+                        lightRange: [25, 80], satRange: [35, 100],
+                        minDeltaE: 14, jitter: 12,
+                    });
+                } else if (mode === 3) {
+                    // Сплит-комплемент
+                    colors = buildPalette({
+                        baseHue: Math.random() * 360,
+                        baseSat: 55 + Math.random() * 40,
+                        baseLight: 45 + Math.random() * 25,
+                        scheme: 'split',
+                        spread: 0.85,
+                        lightRange: [25, 80], satRange: [35, 100],
+                        minDeltaE: 12, jitter: 14,
+                    });
+                } else if (mode === 4) {
+                    // Тетрада
+                    colors = buildPalette({
+                        baseHue: Math.random() * 360,
+                        baseSat: 60 + Math.random() * 35,
+                        baseLight: 45 + Math.random() * 25,
+                        scheme: 'tetradic',
+                        spread: 0.9,
+                        lightRange: [25, 80], satRange: [35, 100],
+                        minDeltaE: 14, jitter: 14,
+                    });
+                } else if (mode === 5) {
+                    // Пентада
+                    colors = buildPalette({
+                        baseHue: Math.random() * 360,
+                        baseSat: 65 + Math.random() * 30,
+                        baseLight: 50 + Math.random() * 20,
+                        scheme: 'pentadic',
+                        spread: 1.0,
+                        lightRange: [30, 80], satRange: [40, 100],
+                        minDeltaE: 14, jitter: 16,
+                    });
+                } else if (mode === 6) {
+                    // Монохромная с акцентом
+                    const baseHue = Math.random() * 360;
+                    const mono = buildMonochromePalette(baseHue, 50 + Math.random() * 30, 25, 85, 4);
+                    // 5-й — акцент, комплементарный
+                    const compHue = (baseHue + 180 + (Math.random() * 30 - 15)) % 360;
+                    mono.push(hslToHex(compHue, 75 + Math.random() * 25, 50 + Math.random() * 15));
+                    colors = mono;
+                } else {
+                    // «Свободная гармония» — раскидываем оттенки через ΔE
+                    const baseHue = Math.random() * 360;
+                    colors = buildPalette({
+                        baseHue,
+                        baseSat: 50 + Math.random() * 40,
+                        baseLight: 45 + Math.random() * 30,
+                        scheme: 'analogous',
+                        spread: 1.0,
+                        lightRange: [20, 85], satRange: [30, 100],
+                        minDeltaE: 16, jitter: 30,
+                    });
+                }
+
+                if (locks.random.size > 0) {
+                    colors = applyLocks(colors, randomColors, locks.random);
+                }
+                randomColors = colors;
+                renderPalette($('randomPalette'), randomColors, locks.random);
+                if (randomPreviewActive) {
+                    renderPreviewSquare('randomPreviewInner', randomColors, true);
+                }
+            }
+
+            // ==================================================================
+            // === CREATE (варианты от базового цвета)                            ===
+            // ==================================================================
+
+            let baseCreateColor = '#6D5DFC';
+            let variants = [];
+            let createColors = [];
+            let createPreviewActive = false;
+
+            let hueSlider, satSlider, lightSlider;
+            let hueValue, satValue, lightValue;
+            let hexInput, nativeColorInput, colorPreviewInner;
+
+            function updateUIFromHex(hex) {
+                const hsl = hexToHsl(hex);
+                if (hueSlider) {
+                    hueSlider.value = Math.round(hsl.h);
+                    satSlider.value = Math.round(hsl.s);
+                    lightSlider.value = Math.round(hsl.l);
+                    hueValue.textContent = Math.round(hsl.h) + '°';
+                    satValue.textContent = Math.round(hsl.s) + '%';
+                    lightValue.textContent = Math.round(hsl.l) + '%';
+                    satSlider.style.background = `linear-gradient(to right, hsl(${hsl.h}, 0%, 55%), hsl(${hsl.h}, 100%, 55%))`;
+                    lightSlider.style.background = `linear-gradient(to right, #000, hsl(${hsl.h}, ${hsl.s}%, 50%), #fff)`;
+                }
+                if (colorPreviewInner) colorPreviewInner.style.background = hex;
+                if (hexInput) hexInput.value = hex.replace('#','').toUpperCase();
+                if (nativeColorInput) nativeColorInput.value = hex.toLowerCase();
+            }
+
+            function updateFromSliders() {
+                const h = +hueSlider.value, s = +satSlider.value, l = +lightSlider.value;
+                hueValue.textContent = h + '°';
+                satValue.textContent = s + '%';
+                lightValue.textContent = l + '%';
+                satSlider.style.background = `linear-gradient(to right, hsl(${h}, 0%, 55%), hsl(${h}, 100%, 55%))`;
+                lightSlider.style.background = `linear-gradient(to right, #000, hsl(${h}, ${s}%, 50%), #fff)`;
+                const hex = hslToHex(h, s, l);
+                baseCreateColor = hex;
+                if (colorPreviewInner) colorPreviewInner.style.background = hex;
+                if (hexInput) hexInput.value = hex.replace('#','').toUpperCase();
+                if (nativeColorInput) nativeColorInput.value = hex.toLowerCase();
+            }
+
+            function setBaseColorFromHex(hex) {
+                hex = hex.toUpperCase();
+                if (!/^#[0-9A-F]{6}$/.test(hex)) return;
+                baseCreateColor = hex;
+                updateUIFromHex(hex);
+            }
+
+            function generateVariants() {
+                const hsl = hexToHsl(baseCreateColor);
+                const baseHue = hsl.h;
+                const baseSat = clamp(hsl.s, 25, 90);
+                const baseLight = clamp(hsl.l, 35, 70);
+
+                variants = [];
+
+                // Каждый вариант — своя схема + свои границы
+                const specs = [
+                    { name: 'Аналоговые',   scheme: 'analogous',    lightRange: [25, 85], satRange: [max(25, baseSat-25), min(100, baseSat+25)], spread: 0.6 },
+                    { name: 'Комплементарная', scheme: 'complementary', lightRange: [20, 85], satRange: [max(30, baseSat-20), min(100, baseSat+20)], spread: 0.9 },
+                    { name: 'Триада',        scheme: 'triadic',      lightRange: [25, 80], satRange: [max(30, baseSat-20), min(100, baseSat+20)], spread: 0.9 },
+                    { name: 'Сплит',         scheme: 'split',        lightRange: [25, 80], satRange: [max(30, baseSat-15), min(100, baseSat+20)], spread: 0.85 },
+                    { name: 'Тетрада',       scheme: 'tetradic',     lightRange: [25, 80], satRange: [max(30, baseSat-20), min(100, baseSat+20)], spread: 0.9 },
+                    { name: 'Пентада',       scheme: 'pentadic',     lightRange: [30, 80], satRange: [max(35, baseSat-15), min(100, baseSat+20)], spread: 1.0 },
+                    { name: 'Монохром',      scheme: 'monochrome',   lightRange: [20, 90], satRange: [max(5, baseSat-40), min(100, baseSat-10)], spread: 0 },
+                ];
+
+                specs.forEach(spec => {
+                    let colors;
+                    if (spec.scheme === 'monochrome') {
+                        // Для монохрома — варьируем насыщенность вокруг базовой, светлоту по шкале
+                        const hueJit = baseHue + (Math.random() - 0.5) * 8;
+                        colors = buildMonochromePalette(hueJit, baseSat * 0.6, 20, 90, 5);
+                    } else {
+                        colors = buildPalette({
+                            baseHue,
+                            baseSat,
+                            baseLight,
+                            scheme: spec.scheme,
+                            spread: spec.spread,
+                            lightRange: spec.lightRange,
+                            satRange: spec.satRange,
+                            minDeltaE: 10,
+                            jitter: 8,
+                        });
+                    }
+                    variants.push({ name: spec.name, colors });
+                });
+
+                // Свободная вариация от базы
+                const free = [];
+                for (let i = 0; i < 5; i++) {
+                    const h = (baseHue + (Math.random() * 120 - 60) + 360) % 360;
+                    const s = clamp(baseSat + (Math.random() * 30 - 15), 20, 100);
+                    const l = clamp(baseLight + (Math.random() * 30 - 15), 15, 90);
+                    free.push(hslToHex(h, s, l));
+                }
+                variants.push({ name: 'Свободная', colors: free });
+
+                renderVariants();
+                $('createPalette').style.display = 'none';
+                $('createPreviewTitle').style.display = 'none';
+                $('createActions').style.display = 'none';
+                $('createPreviewBar').style.display = 'none';
+                $('createPreviewSquare').classList.remove('show');
+                $('createPreviewToggle').classList.remove('active');
+                createPreviewActive = false;
+                locks.create.clear();
+            }
+
+            function renderVariants() {
+                const grid = $('variantsGrid');
+                grid.innerHTML = '';
+                variants.forEach((v) => {
+                    const card = document.createElement('div');
+                    card.className = 'variant-card';
+                    const strip = document.createElement('div');
+                    strip.className = 'variant-strip';
+                    v.colors.forEach(c => {
+                        const d = document.createElement('div');
+                        d.style.backgroundColor = c;
+                        strip.appendChild(d);
+                    });
+                    const label = document.createElement('div');
+                    label.className = 'variant-label';
+                    label.textContent = v.name;
+                    card.appendChild(strip);
+                    card.appendChild(label);
+                    card.addEventListener('click', () => {
+                        document.querySelectorAll('.variant-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        createColors = v.colors;
+                        locks.create.clear();
+                        renderPalette($('createPalette'), createColors, locks.create);
+                        $('createPalette').style.display = 'grid';
+                        $('createPreviewTitle').style.display = 'block';
+                        $('createPreviewTitle').textContent = 'Палитра: ' + v.name;
+                        $('createActions').style.display = 'flex';
+                        $('createPreviewBar').style.display = 'flex';
+                        $('createPreviewSquare').classList.remove('show');
+                        $('createPreviewToggle').classList.remove('active');
+                        createPreviewActive = false;
+                    });
+                    grid.appendChild(card);
+                });
+            }
+
+            function max(a,b) { return a > b ? a : b; }
+            function min(a,b) { return a < b ? a : b; }
+
+            // ==================================================================
+            // === COLLECTION RENDER                                               ===
+            // ==================================================================
+
+            let collectionSearchQuery = '';
+            let collectionFavOnly = false;
+
+            function renderCollection() {
+                const container = $('collectionContent');
+                container.innerHTML = '';
+                const total = collection.palettes.length + collection.colors.length;
+
+                if (total === 0) {
+                    container.innerHTML = `
+                        <div class="collection-empty">
+                            ${ICONS.palette.replace('class="ico"', 'class="ico ico-xl"')}
+                            <p>Коллекция пуста</p>
+                            <p class="hint">Сохраняй отдельные цвета кнопкой на карточке и целые палитры кнопкой «Сохранить»</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const toolbar = document.createElement('div');
+                toolbar.className = 'collection-toolbar';
+
+                const searchInput = document.createElement('input');
+                searchInput.type = 'text';
+                searchInput.className = 'search-input';
+                searchInput.placeholder = 'Поиск по названию или HEX...';
+                searchInput.value = collectionSearchQuery;
+                searchInput.addEventListener('input', e => {
+                    collectionSearchQuery = e.target.value;
+                    renderCollection();
+                });
+
+                const favFilterBtn = document.createElement('button');
+                favFilterBtn.className = 'btn' + (collectionFavOnly ? ' btn-gold' : '');
+                favFilterBtn.innerHTML = ICONS.star + ' ' + (collectionFavOnly ? 'Все' : 'Избранное');
+                favFilterBtn.addEventListener('click', () => {
+                    collectionFavOnly = !collectionFavOnly;
+                    renderCollection();
+                });
+
+                toolbar.appendChild(searchInput);
+                toolbar.appendChild(favFilterBtn);
+                container.appendChild(toolbar);
+
+                const q = collectionSearchQuery.trim().toLowerCase();
+                const matchPalette = p => {
+                    if (collectionFavOnly && !p.favorite) return false;
+                    if (!q) return true;
+                    if (p.name.toLowerCase().includes(q)) return true;
+                    return p.colors.some(c => c.toLowerCase().includes(q));
+                };
+                const matchColor = c => {
+                    if (collectionFavOnly && !c.favorite) return false;
+                    if (!q) return true;
+                    return c.hex.toLowerCase().includes(q);
+                };
+
+                const palettes = collection.palettes.filter(matchPalette);
+                const colors = collection.colors.filter(matchColor);
+
+                const favPalettes = palettes.filter(p => p.favorite);
+                const favColors = colors.filter(c => c.favorite);
+                const regPalettes = palettes.filter(p => !p.favorite);
+                const regColors = colors.filter(c => !c.favorite);
+
+                if (favPalettes.length > 0) container.appendChild(createPaletteSection('Избранные палитры', favPalettes, true));
+                if (favColors.length > 0) container.appendChild(createColorsSection('Избранные цвета', favColors, true));
+                if (regPalettes.length > 0) container.appendChild(createPaletteSection('Все палитры', regPalettes, false));
+                if (regColors.length > 0) container.appendChild(createColorsSection('Все цвета', regColors, false));
+
+                if (palettes.length === 0 && colors.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'collection-empty';
+                    empty.innerHTML = `<p>Ничего не найдено</p><p class="hint">Попробуйте изменить запрос</p>`;
+                    container.appendChild(empty);
+                }
+
+                if (palettes.length > 0 || colors.length > 0) {
+                    const actions = document.createElement('div');
+                    actions.className = 'collection-actions';
+
+                    const copyAllBtn = document.createElement('button');
+                    copyAllBtn.className = 'btn';
+                    copyAllBtn.innerHTML = ICONS.copy + ' Скопировать всё';
+                    copyAllBtn.addEventListener('click', () => {
+                        const all = [];
+                        palettes.forEach(p => all.push(p.colors.join(', ')));
+                        colors.forEach(c => all.push(c.hex));
+                        if (!all.length) return;
+                        copyText(all.join('\n')).then(() => showToast('Коллекция скопирована'));
+                    });
+
+                    const clearBtn = document.createElement('button');
+                    clearBtn.className = 'btn';
+                    clearBtn.innerHTML = ICONS.trash + ' Очистить всё';
+                    clearBtn.addEventListener('click', () => {
+                        if (confirm('Удалить все сохранённые палитры и цвета?')) {
+                            collection.palettes = [];
+                            collection.colors = [];
+                            saveCollection(); updateCollectionBadge(); renderCollection();
+                            showToast('Коллекция очищена');
+                        }
+                    });
+
+                    actions.appendChild(copyAllBtn);
+                    actions.appendChild(clearBtn);
+                    container.appendChild(actions);
+                }
+            }
+
+            function createPaletteSection(title, palettes, isFav) {
+                const section = document.createElement('div');
+                section.className = 'collection-section';
+                const subtitle = document.createElement('div');
+                subtitle.className = 'collection-subtitle' + (isFav ? ' fav' : '');
+                subtitle.innerHTML = `${isFav ? ICONS.star : ICONS.palette}<span>${title}</span><span style="color:#6d6d80;font-weight:500;margin-left:auto;">${palettes.length}</span>`;
+                section.appendChild(subtitle);
+
+                const grid = document.createElement('div');
+                grid.className = 'saved-palettes';
+
+                palettes.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'saved-palette-card' + (p.favorite ? ' favorite' : '');
+
+                    const strip = document.createElement('div');
+                    strip.className = 'saved-palette-strip';
+                    p.colors.forEach(c => {
+                        const d = document.createElement('div');
+                        d.style.backgroundColor = c;
+                        d.title = c;
+                        d.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            copyText(c).then(() => showToast('Скопирован ' + c));
+                        });
+                        strip.appendChild(d);
+                    });
+                    strip.addEventListener('click', () => {
+                        copyText(p.colors.join(', ')).then(() => showToast('Палитра скопирована'));
+                    });
+
+                    const meta = document.createElement('div');
+                    meta.className = 'saved-palette-meta';
+
+                    const info = document.createElement('div');
+                    info.className = 'saved-palette-info';
+
+                    const nameWrap = document.createElement('div');
+                    nameWrap.className = 'saved-palette-name';
+                    if (p.favorite) {
+                        const star = document.createElement('span');
+                        star.className = 'star-indicator';
+                        star.innerHTML = ICONS.star.replace('class="ico ico-star"', 'class="ico ico-star" style="width:11px;height:11px;fill:currentColor;stroke:currentColor;"');
+                        nameWrap.appendChild(star);
+                    }
+                    const nameText = document.createElement('span');
+                    nameText.className = 'name-text';
+                    nameText.textContent = p.name;
+                    nameWrap.appendChild(nameText);
+
+                    const dateSmall = document.createElement('small');
+                    dateSmall.textContent = new Date(p.date).toLocaleDateString('ru-RU', {
+                        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+                    });
+                    info.appendChild(nameWrap);
+                    info.appendChild(dateSmall);
+
+                    const actionsWrap = document.createElement('div');
+                    actionsWrap.className = 'saved-palette-actions';
+
+                    const favBtn = document.createElement('button');
+                    favBtn.className = 'icon-btn star-btn' + (p.favorite ? ' favorited' : '');
+                    favBtn.innerHTML = ICONS.star;
+                    favBtn.title = p.favorite ? 'Убрать из избранного' : 'В избранное';
+                    favBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleFavoritePalette(p.id);
+                    });
+
+                    const renameBtn = document.createElement('button');
+                    renameBtn.className = 'icon-btn';
+                    renameBtn.innerHTML = ICONS.pencil;
+                    renameBtn.title = 'Переименовать';
+                    renameBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const newName = prompt('Новое название палитры:', p.name);
+                        if (newName !== null) renamePalette(p.id, newName);
+                    });
+
+                    const copyBtn = document.createElement('button');
+                    copyBtn.className = 'icon-btn';
+                    copyBtn.innerHTML = ICONS.copy;
+                    copyBtn.title = 'Скопировать';
+                    copyBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        copyText(p.colors.join(', ')).then(() => showToast('Палитра скопирована'));
+                    });
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'icon-btn danger';
+                    delBtn.innerHTML = ICONS.x;
+                    delBtn.title = 'Удалить';
+                    delBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        removePaletteFromCollection(p.id);
+                    });
+
+                    actionsWrap.appendChild(favBtn);
+                    actionsWrap.appendChild(renameBtn);
+                    actionsWrap.appendChild(copyBtn);
+                    actionsWrap.appendChild(delBtn);
+                    meta.appendChild(info);
+                    meta.appendChild(actionsWrap);
+
+                    card.appendChild(strip);
+                    card.appendChild(meta);
+                    grid.appendChild(card);
+                });
+                section.appendChild(grid);
+                return section;
+            }
+
+            function createColorsSection(title, colors, isFav) {
+                const section = document.createElement('div');
+                section.className = 'collection-section';
+                const subtitle = document.createElement('div');
+                subtitle.className = 'collection-subtitle' + (isFav ? ' fav' : '');
+                subtitle.innerHTML = `${isFav ? ICONS.star : ICONS.dots}<span>${title}</span><span style="color:#6d6d80;font-weight:500;margin-left:auto;">${colors.length}</span>`;
+                section.appendChild(subtitle);
+
+                const grid = document.createElement('div');
+                grid.className = 'saved-colors';
+
+                colors.forEach(c => {
+                    const item = document.createElement('div');
+                    item.className = 'saved-color-item' + (c.favorite ? ' favorite' : '');
+                    item.title = 'Скопировать ' + c.hex;
+
+                    const swatch = document.createElement('div');
+                    swatch.className = 'saved-color-swatch';
+                    swatch.style.backgroundColor = c.hex;
+                    swatch.style.color = getTextColor(c.hex);
+                    swatch.textContent = c.hex.replace('#','');
+
+                    const btns = document.createElement('div');
+                    btns.className = 'saved-color-buttons';
+
+                    const favBtn = document.createElement('button');
+                    favBtn.className = 'saved-color-btn star-btn' + (c.favorite ? ' favorited' : '');
+                    favBtn.innerHTML = ICONS.star;
+                    favBtn.title = c.favorite ? 'Убрать из избранного' : 'В избранное';
+                    favBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleFavoriteColor(c.id);
+                    });
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'saved-color-btn remove';
+                    removeBtn.innerHTML = ICONS.x;
+                    removeBtn.title = 'Удалить';
+                    removeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        removeColorFromCollection(c.id);
+                    });
+
+                    btns.appendChild(favBtn);
+                    btns.appendChild(removeBtn);
+
+                    const hexLabel = document.createElement('div');
+                    hexLabel.className = 'saved-color-hex';
+                    hexLabel.textContent = c.hex;
+
+                    item.appendChild(swatch);
+                    item.appendChild(btns);
+                    item.appendChild(hexLabel);
+                    item.addEventListener('click', () => {
+                        copyText(c.hex).then(() => showToast('Скопирован ' + c.hex));
+                    });
+                    grid.appendChild(item);
+                });
+                section.appendChild(grid);
+                return section;
+            }
+
+            // ==================================================================
+            // === ТАБЫ И ИНИЦИАЛИЗАЦИЯ                                           ===
+            // ==================================================================
+
+            function switchTab(tabName) {
+                document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+                document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'section-' + tabName));
+                if (tabName === 'collection') renderCollection();
+            }
+
+            function init() {
+                loadCollection();
+                updateCollectionBadge();
+
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+                });
+
+                renderStyles();
+                generateExplore();
+
+                generateRandom();
+                $('randomGenerateBtn').addEventListener('click', generateRandom);
+                $('randomCopyBtn').addEventListener('click', () => copyPalette(randomColors));
+                $('randomSaveBtn').addEventListener('click', () => {
+                    savePaletteToCollection(randomColors, 'Random · ' + new Date().toLocaleDateString('ru-RU'));
+                });
+
+                $('exploreGenerateBtn').addEventListener('click', () => {
+                    const p = $('explorePalette');
+                    p.classList.add('fading');
+                    setTimeout(() => { generateExplore(); p.classList.remove('fading'); }, 120);
+                });
+                $('exploreCopyBtn').addEventListener('click', () => copyPalette(exploreColors));
+                $('exploreSaveBtn').addEventListener('click', () => {
+                    savePaletteToCollection(exploreColors, getStyleName(activeStyle));
+                });
+
+                $('explorePreviewToggle').addEventListener('click', () => {
+                    explorePreviewActive = !explorePreviewActive;
+                    const sq = $('explorePreviewSquare');
+                    const btn = $('explorePreviewToggle');
+                    if (explorePreviewActive) {
+                        renderPreviewSquare('explorePreviewInner', exploreColors, true);
+                        btn.classList.add('active');
+                        btn.querySelector('span').textContent = 'Скрыть палитру';
+                    } else {
+                        sq.classList.remove('show');
+                        btn.classList.remove('active');
+                        btn.querySelector('span').textContent = 'Посмотреть палитру';
+                    }
+                });
+
+                $('randomPreviewToggle').addEventListener('click', () => {
+                    randomPreviewActive = !randomPreviewActive;
+                    const sq = $('randomPreviewSquare');
+                    const btn = $('randomPreviewToggle');
+                    if (randomPreviewActive) {
+                        renderPreviewSquare('randomPreviewInner', randomColors, true);
+                        btn.classList.add('active');
+                        btn.querySelector('span').textContent = 'Скрыть палитру';
+                    } else {
+                        sq.classList.remove('show');
+                        btn.classList.remove('active');
+                        btn.querySelector('span').textContent = 'Посмотреть палитру';
+                    }
+                });
+
+                $('createPreviewToggle').addEventListener('click', () => {
+                    createPreviewActive = !createPreviewActive;
+                    const sq = $('createPreviewSquare');
+                    const btn = $('createPreviewToggle');
+                    if (createPreviewActive && createColors.length) {
+                        renderPreviewSquare('createPreviewInner', createColors, true);
+                        btn.classList.add('active');
+                        btn.querySelector('span').textContent = 'Скрыть палитру';
+                    } else {
+                        sq.classList.remove('show');
+                        btn.classList.remove('active');
+                        btn.querySelector('span').textContent = 'Посмотреть палитру';
+                    }
+                });
+
+                hueSlider = $('hueSlider');
+                satSlider = $('satSlider');
+                lightSlider = $('lightSlider');
+                hueValue = $('hueValue');
+                satValue = $('satValue');
+                lightValue = $('lightValue');
+                hexInput = $('hexInput');
+                nativeColorInput = $('nativeColorInput');
+                colorPreviewInner = $('colorPreviewInner');
+
+                hueSlider.addEventListener('input', updateFromSliders);
+                satSlider.addEventListener('input', updateFromSliders);
+                lightSlider.addEventListener('input', updateFromSliders);
+
+                hexInput.addEventListener('input', e => {
+                    const v = e.target.value.trim().replace('#','');
+                    if (/^[0-9A-Fa-f]{6}$/.test(v)) setBaseColorFromHex('#' + v);
+                });
+                hexInput.addEventListener('blur', e => {
+                    const v = e.target.value.trim().replace('#','');
+                    if (!/^[0-9A-Fa-f]{6}$/.test(v)) hexInput.value = baseCreateColor.replace('#','');
+                });
+
+                nativeColorInput.addEventListener('input', e => setBaseColorFromHex(e.target.value.toUpperCase()));
+
+                document.querySelectorAll('.quick-color-dot').forEach(dot => {
+                    dot.addEventListener('click', () => setBaseColorFromHex(dot.dataset.color));
+                });
+
+                $('createVariantsBtn').addEventListener('click', () => {
+                    $('variantsGrid').style.opacity = '0.5';
+                    setTimeout(() => {
+                        generateVariants();
+                        $('variantsGrid').style.opacity = '1';
+                    }, 100);
+                });
+
+                $('createCopyBtn').addEventListener('click', () => copyPalette(createColors));
+                $('createSaveBtn').addEventListener('click', () => {
+                    savePaletteToCollection(createColors, 'Create · ' + baseCreateColor.toUpperCase());
+                });
+
+                setBaseColorFromHex('#6D5DFC');
+                generateVariants();
+
+                window.addEventListener('keydown', e => {
+                    if (e.code === 'Space' && !['INPUT','BUTTON','TEXTAREA'].includes(document.activeElement?.tagName)) {
+                        e.preventDefault();
+                        const activeTab = document.querySelector('.tab.active')?.dataset.tab;
+                        if (activeTab === 'explore') $('exploreGenerateBtn').click();
+                        else if (activeTab === 'random') $('randomGenerateBtn').click();
+                        else if (activeTab === 'create') $('createVariantsBtn').click();
+                    }
+                });
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
